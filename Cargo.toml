@@ -1,0 +1,15 @@
+[workspace]
+resolver = "2"
+members = ["contracts/rule"]
+
+[workspace.dependencies]
+soroban-sdk = "23"
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+panic = "abort"
+codegen-units = 1
+lto = true
