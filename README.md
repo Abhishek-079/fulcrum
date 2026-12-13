@@ -6,9 +6,10 @@ Pay creators and freelance developers only for results the Stellar chain can pro
 - `docs/ROLES.md`: escrow role map for Trustless Work.
 
 ## Status
-Week 1: workspace, contract interface (types, errors, events, function signatures) and role map. Function bodies are `todo!()` until Weeks 2 and 3.
+Week 1: workspace, contract interface and escrow role map (tested on Trustless Work, see docs/ROLES.md).
+Week 2: wallet rule (`join`, `check_wallet`, `wallet_outcome`) implemented with 8 passing tests. The contract check comes in Week 3.
 
 ## Build
 ```
-cargo check
+cargo test
 ```

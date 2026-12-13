@@ -7,9 +7,12 @@
 //! Soroban contracts are passive, so nothing runs unless someone calls it.
 
 use soroban_sdk::{
-    contract, contracterror, contractevent, contractimpl, contracttype, Address, Env, Symbol,
-    Val, Vec,
+    contract, contracterror, contractevent, contractimpl, contracttype, token, Address, Env,
 };
+
+/// Keep rule records alive for well beyond the 7 day window.
+const TTL_THRESHOLD: u32 = WALLET_RULE_LEDGERS * 2;
+const TTL_EXTEND_TO: u32 = WALLET_RULE_LEDGERS * 3;
 
 /// Seven days at roughly 5 seconds per ledger.
 pub const WALLET_RULE_LEDGERS: u32 = 120_960;
@@ -52,29 +55,12 @@ pub struct WalletRecord {
     pub outcome: Outcome,
 }
 
-/// One stored test call for the contract check.
-#[contracttype]
-#[derive(Clone, Debug)]
-pub struct TestCall {
-    pub function: Symbol,
-    pub args: Vec<Val>,
-    pub expected: Val,
-}
-
-/// Contract check: one entry per job.
-#[contracttype]
-#[derive(Clone, Debug)]
-pub struct JobRecord {
-    pub client: Address,
-    pub developer_contract: Address,
-    pub calls: Vec<TestCall>,
-    pub outcome: Outcome,
-}
+// Contract check types (test calls, job records) come in Week 3. They cannot be
+// `#[contracttype]` structs holding raw `Val`, so they will be stored differently.
 
 #[contracttype]
 pub enum DataKey {
     Wallet(Address, Address), // (creator, wallet)
-    Job(u64),
 }
 
 #[contractevent]
@@ -90,12 +76,6 @@ pub struct WalletChecked {
     pub outcome: Outcome,
 }
 
-#[contractevent]
-pub struct JobChecked {
-    pub job_id: u64,
-    pub outcome: Outcome,
-}
-
 #[contract]
 pub struct FulcrumRule;
 
@@ -107,49 +87,81 @@ impl FulcrumRule {
     /// creator whose link it used and the balance it will keep. Records the
     /// start ledger and runs the first balance checkpoint.
     pub fn join(
-        _env: Env,
-        _wallet: Address,
-        _creator: Address,
-        _token: Address,
-        _min_balance: i128,
+        env: Env,
+        wallet: Address,
+        creator: Address,
+        token: Address,
+        min_balance: i128,
     ) -> Result<(), Error> {
-        todo!("Week 2")
+        wallet.require_auth();
+        let key = DataKey::Wallet(creator.clone(), wallet.clone());
+        if env.storage().persistent().has(&key) {
+            return Err(Error::AlreadyJoined);
+        }
+        let first_ok = token::TokenClient::new(&env, &token).balance(&wallet) >= min_balance;
+        let record = WalletRecord {
+            creator: creator.clone(),
+            token,
+            min_balance,
+            start_ledger: env.ledger().sequence(),
+            first_ok,
+            outcome: Outcome::Pending,
+        };
+        env.storage().persistent().set(&key, &record);
+        env.storage()
+            .persistent()
+            .extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND_TO);
+        Joined { creator, wallet }.publish(&env);
+        Ok(())
     }
 
     /// Public. Anyone can call once `WALLET_RULE_LEDGERS` have passed since
     /// `join`. Reads the wallet's token balance from the Stellar Asset
     /// Contract and records Pass only if it is at or above the minimum at
-    /// both checkpoints.
-    pub fn check_wallet(_env: Env, _creator: Address, _wallet: Address) -> Result<Outcome, Error> {
-        todo!("Week 2")
+    /// both checkpoints. No authorization is needed, so a creator, the client
+    /// or anyone else can trigger it. It can only be decided once.
+    pub fn check_wallet(env: Env, creator: Address, wallet: Address) -> Result<Outcome, Error> {
+        let key = DataKey::Wallet(creator.clone(), wallet.clone());
+        let mut record: WalletRecord = env
+            .storage()
+            .persistent()
+            .get(&key)
+            .ok_or(Error::NotJoined)?;
+        if record.outcome != Outcome::Pending {
+            return Err(Error::CheckpointAlreadyDone);
+        }
+        if env.ledger().sequence() < record.start_ledger + WALLET_RULE_LEDGERS {
+            return Err(Error::CheckpointNotDue);
+        }
+        let second_ok =
+            token::TokenClient::new(&env, &record.token).balance(&wallet) >= record.min_balance;
+        record.outcome = if record.first_ok && second_ok {
+            Outcome::Pass
+        } else {
+            Outcome::Fail
+        };
+        env.storage().persistent().set(&key, &record);
+        env.storage()
+            .persistent()
+            .extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND_TO);
+        WalletChecked {
+            creator,
+            wallet,
+            outcome: record.outcome,
+        }
+        .publish(&env);
+        Ok(record.outcome)
     }
 
-    pub fn wallet_outcome(_env: Env, _creator: Address, _wallet: Address) -> Result<Outcome, Error> {
-        todo!("Week 2")
-    }
-
-    // ---------------- Contract check ----------------
-
-    /// The client signs this (`client.require_auth()`) and stores up to
-    /// `MAX_TEST_CALLS` calls with expected answers for a developer's contract.
-    pub fn create_job(
-        _env: Env,
-        _client: Address,
-        _job_id: u64,
-        _developer_contract: Address,
-        _calls: Vec<TestCall>,
-    ) -> Result<(), Error> {
-        todo!("Week 3")
-    }
-
-    /// Public. Calls the developer's contract with each stored call and
-    /// records Pass only if every answer matches. A call that traps counts
-    /// as Fail, not as an error.
-    pub fn check_job(_env: Env, _job_id: u64) -> Result<Outcome, Error> {
-        todo!("Week 3")
-    }
-
-    pub fn job_outcome(_env: Env, _job_id: u64) -> Result<Outcome, Error> {
-        todo!("Week 3")
+    pub fn wallet_outcome(env: Env, creator: Address, wallet: Address) -> Result<Outcome, Error> {
+        let record: WalletRecord = env
+            .storage()
+            .persistent()
+            .get(&DataKey::Wallet(creator, wallet))
+            .ok_or(Error::NotJoined)?;
+        Ok(record.outcome)
     }
 }
+
+#[cfg(test)]
+mod test;
