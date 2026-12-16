@@ -3,52 +3,102 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fulcrum dashboard</title>
+<title>Fulcrum: pay for results, not promises</title>
+<meta name="description" content="Pay creators and freelance developers only for results the Stellar chain can prove.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#FDFAF8;--ink:#141414;--mut:#8C857B;--dim:#BDB6AC;--line:#E7E1D9;--card:#fff;
---pass:#1F7A4D;--passbg:#E6F3EC;--fail:#B3261E;--failbg:#FBE9E7;--pend:#8A6A1F;--pendbg:#F7F0DC}
-@media (prefers-color-scheme:dark){:root{--bg:#141412;--ink:#F3EFE8;--mut:#A39C91;--dim:#6C665D;--line:#2E2B27;--card:#1B1A17;
---pass:#6FCF9B;--passbg:#183226;--fail:#F2A29B;--failbg:#3A1F1C;--pend:#E8C879;--pendbg:#362E18}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
-main{max-width:860px;margin:0 auto;padding:40px 16px 64px}
-h1{font:600 34px/1.1 Fraunces,Georgia,serif;letter-spacing:-.01em;margin:0}
-.sub{color:var(--mut);margin:6px 0 28px}
-h2{font:600 20px Fraunces,Georgia,serif;margin:34px 0 4px}
-.hint{color:var(--mut);font-size:13px;margin:0 0 12px}
-.stats{display:flex;gap:12px;flex-wrap:wrap}
-.stat{flex:1 1 120px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.stat b{display:block;font:600 28px Fraunces,Georgia,serif}
-.stat span{color:var(--mut);font-size:13px}
-.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:8px;flex-wrap:wrap}
-.row .name{font-weight:600;min-width:110px}
-.row .meta{color:var(--mut);font-size:13px;flex:1 1 160px;overflow-wrap:anywhere}
-.row a,.bar a{color:inherit}
-.badge{font-weight:600;font-size:13px;border-radius:999px;padding:3px 12px;min-width:76px;text-align:center}
-.Pass{background:var(--passbg);color:var(--pass)}.Fail{background:var(--failbg);color:var(--fail)}
-.Pending,.Loading,.NotFound{background:var(--pendbg);color:var(--pend)}.Error{background:var(--failbg);color:var(--fail)}
-.bar{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:13px;margin-top:28px;flex-wrap:wrap}
-button{font:600 13px Inter,sans-serif;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:999px;padding:7px 16px;cursor:pointer}
-code{font-size:12px}
-.note{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);color:var(--mut);font-size:13px}
+:root{--bg:#050506;--ink:#F4F4F5;--mut:#8B8B93;--dim:#55555C;--line:rgba(255,255,255,.09);--panel:#0C0C0E;
+--Pass:#7BE0A4;--Fail:#FF8F85;--Pending:#E8C879;--NotFound:#8B8B93;--Error:#FF8F85}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.w{max-width:980px;margin:0 auto;padding:0 20px}
+nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font:600 22px Fraunces,Georgia,serif;letter-spacing:-.01em;text-decoration:none}
+.pill{display:inline-block;border:1px solid var(--line);background:#111114;border-radius:999px;padding:8px 18px;font-weight:500;font-size:14px;text-decoration:none}
+.pill.solid{background:var(--ink);color:#050506;border-color:var(--ink)}
+.hero{padding:88px 0 64px}
+.tag,.lbl{font:400 12px "JetBrains Mono",monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
+h1{font:500 clamp(34px,6vw,60px)/1.05 "Inter Tight",sans-serif;letter-spacing:-.045em;margin:18px 0 0;color:var(--mut);max-width:780px}
+h1 b{color:var(--ink);font-weight:500;display:block;margin-top:10px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:32px}
+section{padding:56px 0;border-top:1px solid var(--line)}
+h2{font:500 clamp(24px,3.4vw,34px)/1.15 "Inter Tight",sans-serif;letter-spacing:-.035em;margin:10px 0 8px;max-width:640px}
+.lead{color:var(--mut);max-width:620px;margin:0 0 28px}
+.stats{display:flex;gap:36px;flex-wrap:wrap;margin:0 0 22px;font-family:"JetBrains Mono",monospace}
+.stats div{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+.stats b{display:block;font:500 34px "Inter Tight",sans-serif;color:var(--ink);letter-spacing:-.03em}
+.head,.r{display:grid;grid-template-columns:minmax(150px,230px) 1fr 78px;gap:16px;align-items:center}
+.head{padding:0 0 8px}
+.r{padding:11px 0;border-top:1px solid var(--line)}
+.n{font-weight:500}.n small{display:block;font:400 12px "JetBrains Mono",monospace;color:var(--dim);overflow-wrap:anywhere}
+.n small a{text-decoration:none}.n small a:hover{color:var(--ink)}
+.strip{height:22px;color:var(--mut);background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 5px);filter:drop-shadow(0 0 6px currentColor);opacity:.95}
+.strip.Fail{width:38%}.strip.Pending,.strip.NotFound,.strip.Loading{width:12%}
+.b{font:500 13px "JetBrains Mono",monospace;text-align:right}
+.Pass{color:var(--Pass)}.Fail,.Error{color:var(--Fail)}.Pending,.Loading{color:var(--Pending)}.NotFound{color:var(--NotFound)}
+.steps{display:grid;gap:0}
+.st{display:grid;grid-template-columns:48px 1fr;gap:12px;padding:20px 0;border-top:1px solid var(--line)}
+.st i{font:400 13px "JetBrains Mono",monospace;color:var(--dim);font-style:normal;padding-top:4px}
+.st h3{margin:0 0 4px;font:500 20px "Inter Tight",sans-serif;letter-spacing:-.02em}.st p{margin:0;color:var(--mut);max-width:640px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card h3{margin:8px 0 6px;font:500 20px "Inter Tight",sans-serif;letter-spacing:-.02em}.card p{margin:0 0 14px;color:var(--mut)}
+.card .o{font:400 13px "JetBrains Mono",monospace;display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0}
+.bar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:18px;font:400 12px "JetBrains Mono",monospace;color:var(--dim)}
+button{font:500 13px "Inter Tight",sans-serif;border:1px solid var(--line);background:#111114;color:var(--ink);border-radius:999px;padding:7px 16px;cursor:pointer}
+footer{padding:40px 0 64px;border-top:1px solid var(--line);color:var(--dim);font:400 12px "JetBrains Mono",monospace}
+@media (max-width:640px){.two{grid-template-columns:1fr}.head,.r{grid-template-columns:1fr 70px}.strip{grid-column:1/3;order:3}.head span:nth-child(2){display:none}.hero{padding:56px 0 40px}}
 </style>
 </head>
 <body>
-<main>
-  <h1>Fulcrum</h1>
-  <p class="sub">Pay for results, not promises. Every result below is read live from a Stellar testnet contract.</p>
+<div class="w">
+<nav><a class="logo" href="#">Fulcrum</a><a class="pill" href="https://github.com/Abhishek-079/fulcrum" target="_blank" rel="noopener">GitHub</a></nav>
+
+<header class="hero">
+  <span class="tag">Built on Stellar &middot; Testnet</span>
+  <h1>Today, creators are paid for views and developers for &ldquo;it works.&rdquo; Nobody can check either.<b>Fulcrum pays only for results the chain can prove.</b></h1>
+  <div class="cta"><a class="pill solid" href="#live">See live results</a><a class="pill" href="#how">How it works</a></div>
+</header>
+
+<section id="live">
+  <span class="lbl">Live from Stellar testnet</span>
+  <h2>Every result below is read straight from a contract.</h2>
+  <p class="lead">No dashboard owner, no reporter, no screenshot. Anyone can run a check, and the contract records Pass or Fail.</p>
   <div class="stats" id="stats"></div>
-  <h2>Contract checks</h2>
-  <p class="hint">The client fixed the test calls up front. The contract ran them against the developer's contract.</p>
-  <div id="jobs"></div>
-  <h2>Wallet checks</h2>
-  <p class="hint">A wallet had to keep its minimum balance across the window.</p>
-  <div id="wallets"></div>
+  <div class="head lbl"><span>Check</span><span>Result</span><span style="text-align:right">Status</span></div>
+  <div id="rows"></div>
   <div class="bar"><button id="refresh">Refresh</button><span id="status">Loading...</span><span id="contract"></span></div>
-  <p class="note">Testnet only. Anyone can run a check, so no single reporter decides the result. Payout goes through an existing Trustless Work escrow.</p>
-</main>
+</section>
+
+<section id="how">
+  <span class="lbl">How it works</span>
+  <h2>Set the bar first. Let the chain judge. Release by rule.</h2>
+  <div class="steps">
+    <div class="st"><i>01</i><div><h3>The client fixes the rule</h3><p>A minimum wallet balance for a creator's audience, or up to five test calls for a developer's contract. It is signed on-chain before any work starts, so the bar cannot move.</p></div></div>
+    <div class="st"><i>02</i><div><h3>The contract checks the result</h3><p>It reads balances at two points in time, or calls the developer's contract itself and compares the answers. Anyone can trigger the check.</p></div></div>
+    <div class="st"><i>03</i><div><h3>An existing escrow pays out</h3><p>Funds sit in a Trustless Work escrow. Fulcrum never holds them. A Pass lets the payee release, and a dispute resolver is named per job.</p></div></div>
+  </div>
+</section>
+
+<section>
+  <span class="lbl">Two rules</span>
+  <h2>One for creators. One for developers.</h2>
+  <div class="two" style="margin-top:24px">
+    <div class="card"><span class="lbl">Wallet rule</span><h3>Did the wallets stay?</h3><p>Wallets join a creator's campaign. The contract checks their USDC balance at two checkpoints, a set window apart.</p><div class="o"><span>Balance kept</span><span class="Pass">Pass</span></div><div class="o"><span>Funds moved away</span><span class="Fail">Fail</span></div></div>
+    <div class="card"><span class="lbl">Contract check</span><h3>Does the code do what was asked?</h3><p>The client stores up to five test calls. The contract runs them on the developer's deployed contract.</p><div class="o"><span>All calls match</span><span class="Pass">Pass</span></div><div class="o"><span>Any call wrong, or it crashes</span><span class="Fail">Fail</span></div></div>
+  </div>
+</section>
+
+<section>
+  <span class="lbl">Trust model</span>
+  <h2>Nobody has to be trusted.</h2>
+  <p class="lead">No custody, no single reporter, no AI deciding who gets paid. The rule is public, the check is public, and the escrow is an existing contract, not ours.</p>
+</section>
+
+<footer>Fulcrum &middot; testnet only &middot; built for the Stellar Community Fund Instaward</footer>
+</div>
 <script src="stellar-sdk.min.js"></script>
 <script src="app.js"></script>
 </body>

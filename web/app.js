@@ -24,7 +24,8 @@ async function readOutcome(cfg, fn, args) {
 }
 
 function row(name, meta, state) {
-  return `<div class="row"><span class="name">${name}</span><span class="meta">${meta}</span><span class="badge ${state}">${state === 'NotFound' ? 'Not found' : state}</span></div>`;
+  const label = state === 'NotFound' ? 'Not found' : state;
+  return `<div class="r"><span class="n">${name}<small>${meta}</small></span><span class="strip ${state}"></span><span class="b ${state}">${label}</span></div>`;
 }
 
 async function load() {
@@ -39,12 +40,13 @@ async function load() {
   const wallets = await Promise.all(cfg.wallets.map(async (w) => ({
     w, s: await readOutcome(cfg, 'wallet_outcome', [addr(cfg.client), addr(w.address)]).catch(() => 'Error'),
   })));
-  $('jobs').innerHTML = jobs.map(({ j, s }) => row(`Job ${j.id}`, `${j.label} &middot; developer contract <a href="${EXPLORER}contract/${cfg.dev}" target="_blank" rel="noopener">${short(cfg.dev)}</a>`, s)).join('');
-  $('wallets').innerHTML = wallets.map(({ w, s }) => row(w.label, `<a href="${EXPLORER}account/${w.address}" target="_blank" rel="noopener">${short(w.address)}</a>`, s)).join('');
+  const jrows = jobs.map(({ j, s }) => row(`Job ${j.id}: ${j.label}`, `contract check &middot; <a href="${EXPLORER}contract/${cfg.dev}" target="_blank" rel="noopener">${short(cfg.dev)}</a>`, s));
+  const wrows = wallets.map(({ w, s }) => row(w.label, `wallet rule &middot; <a href="${EXPLORER}account/${w.address}" target="_blank" rel="noopener">${short(w.address)}</a>`, s));
+  $('rows').innerHTML = [...jrows, ...wrows].join('');
   const all = [...jobs, ...wallets].map((x) => x.s);
   const n = (k) => all.filter((s) => s === k).length;
   $('stats').innerHTML = [['Pass', n('Pass')], ['Fail', n('Fail')], ['Pending', n('Pending')], ['Checks', all.length]]
-    .map(([l, v]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+    .map(([l, v]) => `<div><b>${v}</b>${l}</div>`).join('');
   $('status').textContent = 'Updated ' + new Date().toLocaleTimeString();
 }
 
