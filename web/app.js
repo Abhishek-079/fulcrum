@@ -53,3 +53,4 @@ async function load() {
 $('refresh').addEventListener('click', () => load().catch((e) => ($('status').textContent = 'Could not load: ' + e.message)));
 load().catch((e) => ($('status').textContent = 'Could not load: ' + e.message));
 setInterval(() => load().catch(() => {}), 20000);
+window.fulcrumReload = load;

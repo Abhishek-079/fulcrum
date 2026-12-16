@@ -59,7 +59,7 @@ footer{padding:40px 0 64px;border-top:1px solid var(--line);color:var(--dim);fon
 <header class="hero">
   <span class="tag">Built on Stellar &middot; Testnet</span>
   <h1>Today, creators are paid for views and developers for &ldquo;it works.&rdquo; Nobody can check either.<b>Fulcrum pays only for results the chain can prove.</b></h1>
-  <div class="cta"><a class="pill solid" href="#live">See live results</a><a class="pill" href="#how">How it works</a></div>
+  <div class="cta"><a class="pill solid" href="#live">See live results</a><a class="pill" href="#act">Try it</a><a class="pill" href="#how">How it works</a></div>
 </header>
 
 <section id="live">
@@ -71,6 +71,8 @@ footer{padding:40px 0 64px;border-top:1px solid var(--line);color:var(--dim);fon
   <div id="rows"></div>
   <div class="bar"><button id="refresh">Refresh</button><span id="status">Loading...</span><span id="contract"></span></div>
 </section>
+
+<section id="act"></section>
 
 <section id="how">
   <span class="lbl">How it works</span>
@@ -100,6 +102,8 @@ footer{padding:40px 0 64px;border-top:1px solid var(--line);color:var(--dim);fon
 <footer>Fulcrum &middot; testnet only &middot; built for the Stellar Community Fund Instaward</footer>
 </div>
 <script src="stellar-sdk.min.js"></script>
+<script src="wallet-kit.js"></script>
 <script src="app.js"></script>
+<script src="act.js"></script>
 </body>
 </html>
