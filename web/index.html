@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fulcrum dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FDFAF8;--ink:#141414;--mut:#8C857B;--dim:#BDB6AC;--line:#E7E1D9;--card:#fff;
+--pass:#1F7A4D;--passbg:#E6F3EC;--fail:#B3261E;--failbg:#FBE9E7;--pend:#8A6A1F;--pendbg:#F7F0DC}
+@media (prefers-color-scheme:dark){:root{--bg:#141412;--ink:#F3EFE8;--mut:#A39C91;--dim:#6C665D;--line:#2E2B27;--card:#1B1A17;
+--pass:#6FCF9B;--passbg:#183226;--fail:#F2A29B;--failbg:#3A1F1C;--pend:#E8C879;--pendbg:#362E18}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 16px 64px}
+h1{font:600 34px/1.1 Fraunces,Georgia,serif;letter-spacing:-.01em;margin:0}
+.sub{color:var(--mut);margin:6px 0 28px}
+h2{font:600 20px Fraunces,Georgia,serif;margin:34px 0 4px}
+.hint{color:var(--mut);font-size:13px;margin:0 0 12px}
+.stats{display:flex;gap:12px;flex-wrap:wrap}
+.stat{flex:1 1 120px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font:600 28px Fraunces,Georgia,serif}
+.stat span{color:var(--mut);font-size:13px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:8px;flex-wrap:wrap}
+.row .name{font-weight:600;min-width:110px}
+.row .meta{color:var(--mut);font-size:13px;flex:1 1 160px;overflow-wrap:anywhere}
+.row a,.bar a{color:inherit}
+.badge{font-weight:600;font-size:13px;border-radius:999px;padding:3px 12px;min-width:76px;text-align:center}
+.Pass{background:var(--passbg);color:var(--pass)}.Fail{background:var(--failbg);color:var(--fail)}
+.Pending,.Loading,.NotFound{background:var(--pendbg);color:var(--pend)}.Error{background:var(--failbg);color:var(--fail)}
+.bar{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:13px;margin-top:28px;flex-wrap:wrap}
+button{font:600 13px Inter,sans-serif;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:999px;padding:7px 16px;cursor:pointer}
+code{font-size:12px}
+.note{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Fulcrum</h1>
+  <p class="sub">Pay for results, not promises. Every result below is read live from a Stellar testnet contract.</p>
+  <div class="stats" id="stats"></div>
+  <h2>Contract checks</h2>
+  <p class="hint">The client fixed the test calls up front. The contract ran them against the developer's contract.</p>
+  <div id="jobs"></div>
+  <h2>Wallet checks</h2>
+  <p class="hint">A wallet had to keep its minimum balance across the window.</p>
+  <div id="wallets"></div>
+  <div class="bar"><button id="refresh">Refresh</button><span id="status">Loading...</span><span id="contract"></span></div>
+  <p class="note">Testnet only. Anyone can run a check, so no single reporter decides the result. Payout goes through an existing Trustless Work escrow.</p>
+</main>
+<script src="stellar-sdk.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
