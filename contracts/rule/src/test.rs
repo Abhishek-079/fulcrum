@@ -15,6 +15,10 @@ struct Setup<'a> {
 }
 
 fn setup<'a>(balance: i128) -> Setup<'a> {
+    setup_with_window(balance, WALLET_RULE_LEDGERS)
+}
+
+fn setup_with_window<'a>(balance: i128, window: u32) -> Setup<'a> {
     let env = Env::default();
     env.mock_all_auths();
     let admin = Address::generate(&env);
@@ -23,7 +27,7 @@ fn setup<'a>(balance: i128) -> Setup<'a> {
     let wallet = Address::generate(&env);
     let creator = Address::generate(&env);
     StellarAssetClient::new(&env, &token).mint(&wallet, &balance);
-    let id = env.register(FulcrumRule, ());
+    let id = env.register(FulcrumRule, (window,));
     let client = FulcrumRuleClient::new(&env, &id);
     Setup { env, client, token, creator, wallet }
 }
@@ -114,4 +118,141 @@ fn unknown_wallet_is_not_joined() {
         s.client.try_check_wallet(&s.creator, &stranger),
         Err(Ok(Error::NotJoined))
     );
+}
+
+#[test]
+fn short_window_set_at_deploy_works_for_testnet_runs() {
+    let s = setup_with_window(100, 20);
+    assert_eq!(s.client.window(), 20);
+    s.client.join(&s.wallet, &s.creator, &s.token, &50);
+    advance(&s.env, 19);
+    assert_eq!(
+        s.client.try_check_wallet(&s.creator, &s.wallet),
+        Err(Ok(Error::CheckpointNotDue))
+    );
+    advance(&s.env, 1);
+    assert_eq!(s.client.check_wallet(&s.creator, &s.wallet), Outcome::Pass);
+}
+
+// ---------------- Contract check ----------------
+
+use soroban_sdk::{contract, contractimpl, symbol_short, vec};
+
+#[contract]
+pub struct GoodDev;
+#[contractimpl]
+impl GoodDev {
+    pub fn add(_e: Env, a: i128, b: i128) -> i128 { a + b }
+    pub fn mul(_e: Env, a: i128, b: i128) -> i128 { a * b }
+}
+
+#[contract]
+pub struct BuggyDev;
+#[contractimpl]
+impl BuggyDev {
+    pub fn add(_e: Env, a: i128, b: i128) -> i128 { a + b }
+    pub fn mul(_e: Env, a: i128, b: i128) -> i128 { a + b } // wrong
+}
+
+#[contract]
+pub struct PanicDev;
+#[contractimpl]
+impl PanicDev {
+    pub fn add(_e: Env, _a: i128, _b: i128) -> i128 { panic!("boom") }
+}
+
+fn call(env: &Env, f: soroban_sdk::Symbol, a: i128, b: i128, expected: i128) -> TestCall {
+    TestCall { function: f, args: vec![env, a, b], expected }
+}
+
+fn job_setup<'a>() -> (Env, FulcrumRuleClient<'a>, Address) {
+    let env = Env::default();
+    env.mock_all_auths();
+    let id = env.register(FulcrumRule, (WALLET_RULE_LEDGERS,));
+    let client = FulcrumRuleClient::new(&env, &id);
+    let who = Address::generate(&env);
+    (env, client, who)
+}
+
+fn five_calls(env: &Env) -> Vec<TestCall> {
+    vec![
+        env,
+        call(env, symbol_short!("add"), 2, 3, 5),
+        call(env, symbol_short!("add"), 10, 5, 15),
+        call(env, symbol_short!("mul"), 3, 4, 12),
+        call(env, symbol_short!("mul"), 0, 9, 0),
+        call(env, symbol_short!("add"), 100, 1, 101),
+    ]
+}
+
+#[test]
+fn contract_check_passes_when_all_five_calls_match() {
+    let (env, c, client) = job_setup();
+    let dev = env.register(GoodDev, ());
+    c.create_job(&client, &1, &dev, &five_calls(&env));
+    assert_eq!(c.job_outcome(&client, &1), Outcome::Pending);
+    assert_eq!(c.check_contract(&client, &1), Outcome::Pass);
+    assert_eq!(c.job_outcome(&client, &1), Outcome::Pass);
+}
+
+#[test]
+fn contract_check_fails_when_one_call_is_wrong() {
+    let (env, c, client) = job_setup();
+    let dev = env.register(BuggyDev, ());
+    c.create_job(&client, &1, &dev, &five_calls(&env));
+    assert_eq!(c.check_contract(&client, &1), Outcome::Fail);
+}
+
+#[test]
+fn contract_check_fails_when_developer_contract_panics() {
+    let (env, c, client) = job_setup();
+    let dev = env.register(PanicDev, ());
+    c.create_job(&client, &1, &dev, &five_calls(&env));
+    assert_eq!(c.check_contract(&client, &1), Outcome::Fail);
+}
+
+#[test]
+fn contract_check_fails_when_function_is_missing() {
+    let (env, c, client) = job_setup();
+    let dev = env.register(PanicDev, ()); // has no `mul`
+    let calls = vec![&env, call(&env, symbol_short!("mul"), 3, 4, 12)];
+    c.create_job(&client, &1, &dev, &calls);
+    assert_eq!(c.check_contract(&client, &1), Outcome::Fail);
+}
+
+#[test]
+fn contract_check_needs_no_signature_and_decides_once() {
+    let (env, c, client) = job_setup();
+    let dev = env.register(GoodDev, ());
+    c.create_job(&client, &1, &dev, &five_calls(&env));
+    env.set_auths(&[]); // nobody signs from here on
+    assert_eq!(c.check_contract(&client, &1), Outcome::Pass);
+    assert_eq!(c.try_check_contract(&client, &1), Err(Ok(Error::AlreadyDecided)));
+}
+
+#[test]
+fn create_job_limits_and_rules() {
+    let (env, c, client) = job_setup();
+    let dev = env.register(GoodDev, ());
+    let six = {
+        let mut v = five_calls(&env);
+        v.push_back(call(&env, symbol_short!("add"), 1, 1, 2));
+        v
+    };
+    assert_eq!(c.try_create_job(&client, &1, &dev, &six), Err(Ok(Error::TooManyTestCalls)));
+    let none: Vec<TestCall> = Vec::new(&env);
+    assert_eq!(c.try_create_job(&client, &1, &dev, &none), Err(Ok(Error::NoTestCalls)));
+    c.create_job(&client, &1, &dev, &five_calls(&env));
+    assert_eq!(c.try_create_job(&client, &1, &dev, &five_calls(&env)), Err(Ok(Error::JobAlreadyExists)));
+    assert_eq!(c.try_check_contract(&client, &99), Err(Ok(Error::JobNotFound)));
+}
+
+#[test]
+fn create_job_requires_the_clients_own_signature() {
+    let env = Env::default(); // no mock_all_auths
+    let id = env.register(FulcrumRule, (WALLET_RULE_LEDGERS,));
+    let c = FulcrumRuleClient::new(&env, &id);
+    let client = Address::generate(&env);
+    let dev = env.register(GoodDev, ());
+    assert!(c.try_create_job(&client, &1, &dev, &five_calls(&env)).is_err());
 }

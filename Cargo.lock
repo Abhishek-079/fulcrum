@@ -630,6 +630,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "fulcrum-sample-dev"
+version = "0.1.0"
+dependencies = [
+ "soroban-sdk",
+]
+
+[[package]]
 name = "futures-core"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"

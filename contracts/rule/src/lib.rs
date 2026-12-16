@@ -8,13 +8,15 @@
 
 use soroban_sdk::{
     contract, contracterror, contractevent, contractimpl, contracttype, token, Address, Env,
+    IntoVal, Symbol, Val, Vec,
 };
 
 /// Keep rule records alive for well beyond the 7 day window.
 const TTL_THRESHOLD: u32 = WALLET_RULE_LEDGERS * 2;
 const TTL_EXTEND_TO: u32 = WALLET_RULE_LEDGERS * 3;
 
-/// Seven days at roughly 5 seconds per ledger.
+/// Seven days at roughly 5 seconds per ledger. Use this as the window for real use.
+/// A short window (for example 20 ledgers) can be set at deploy time for testnet runs.
 pub const WALLET_RULE_LEDGERS: u32 = 120_960;
 /// Most test calls a client can store for one contract check.
 pub const MAX_TEST_CALLS: u32 = 5;
@@ -55,12 +57,34 @@ pub struct WalletRecord {
     pub outcome: Outcome,
 }
 
-// Contract check types (test calls, job records) come in Week 3. They cannot be
-// `#[contracttype]` structs holding raw `Val`, so they will be stored differently.
+/// One test call the client writes: call `function(args...)` on the
+/// developer's contract and expect exactly `expected` back.
+/// Inputs and the output are whole numbers (i128), which keeps the type
+/// storable. A call that panics or returns something else counts as a fail.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct TestCall {
+    pub function: Symbol,
+    pub args: Vec<i128>,
+    pub expected: i128,
+}
+
+/// Contract check: one entry per (client, job id).
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct JobRecord {
+    pub client: Address,
+    pub target: Address,      // the developer's deployed contract
+    pub calls: Vec<TestCall>, // fixed at creation, 1 to MAX_TEST_CALLS
+    pub passed: u32,          // how many calls matched at the last run
+    pub outcome: Outcome,
+}
 
 #[contracttype]
 pub enum DataKey {
+    Window,
     Wallet(Address, Address), // (creator, wallet)
+    Job(Address, u64),        // (client, job id)
 }
 
 #[contractevent]
@@ -76,11 +100,39 @@ pub struct WalletChecked {
     pub outcome: Outcome,
 }
 
+#[contractevent]
+pub struct JobCreated {
+    pub client: Address,
+    pub job_id: u64,
+    pub target: Address,
+}
+
+#[contractevent]
+pub struct JobChecked {
+    pub client: Address,
+    pub job_id: u64,
+    pub passed: u32,
+    pub outcome: Outcome,
+}
+
 #[contract]
 pub struct FulcrumRule;
 
 #[contractimpl]
 impl FulcrumRule {
+    /// Sets how many ledgers must pass between the two balance checkpoints.
+    /// Real use: 120,960 (7 days). Testnet demo runs can use a few ledgers.
+    pub fn __constructor(env: Env, window_ledgers: u32) {
+        if window_ledgers == 0 {
+            panic!("window must be at least 1 ledger");
+        }
+        env.storage().instance().set(&DataKey::Window, &window_ledgers);
+    }
+
+    pub fn window(env: Env) -> u32 {
+        env.storage().instance().get(&DataKey::Window).unwrap()
+    }
+
     // ---------------- Wallet rule ----------------
 
     /// The wallet signs this itself (`wallet.require_auth()`), naming the
@@ -130,7 +182,8 @@ impl FulcrumRule {
         if record.outcome != Outcome::Pending {
             return Err(Error::CheckpointAlreadyDone);
         }
-        if env.ledger().sequence() < record.start_ledger + WALLET_RULE_LEDGERS {
+        let window: u32 = env.storage().instance().get(&DataKey::Window).unwrap();
+        if env.ledger().sequence() < record.start_ledger + window {
             return Err(Error::CheckpointNotDue);
         }
         let second_ok =
@@ -151,6 +204,98 @@ impl FulcrumRule {
         }
         .publish(&env);
         Ok(record.outcome)
+    }
+
+    // ---------------- Contract check ----------------
+
+    /// The client signs this. It fixes the developer's contract address and
+    /// the test calls (1 to 5) before any work is judged, so the bar cannot
+    /// move afterwards.
+    pub fn create_job(
+        env: Env,
+        client: Address,
+        job_id: u64,
+        target: Address,
+        calls: Vec<TestCall>,
+    ) -> Result<(), Error> {
+        client.require_auth();
+        if calls.is_empty() {
+            return Err(Error::NoTestCalls);
+        }
+        if calls.len() > MAX_TEST_CALLS {
+            return Err(Error::TooManyTestCalls);
+        }
+        let key = DataKey::Job(client.clone(), job_id);
+        if env.storage().persistent().has(&key) {
+            return Err(Error::JobAlreadyExists);
+        }
+        let record = JobRecord {
+            client: client.clone(),
+            target: target.clone(),
+            calls,
+            passed: 0,
+            outcome: Outcome::Pending,
+        };
+        env.storage().persistent().set(&key, &record);
+        env.storage()
+            .persistent()
+            .extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND_TO);
+        JobCreated { client, job_id, target }.publish(&env);
+        Ok(())
+    }
+
+    /// Public. Anyone can run it, no signature needed. The contract itself
+    /// calls the developer's contract with every stored test call and
+    /// compares the results. Pass only if all calls match. It can be decided
+    /// once. A developer contract that panics, or is missing, simply fails.
+    pub fn check_contract(env: Env, client: Address, job_id: u64) -> Result<Outcome, Error> {
+        let key = DataKey::Job(client.clone(), job_id);
+        let mut job: JobRecord = env
+            .storage()
+            .persistent()
+            .get(&key)
+            .ok_or(Error::JobNotFound)?;
+        if job.outcome != Outcome::Pending {
+            return Err(Error::AlreadyDecided);
+        }
+        let mut passed: u32 = 0;
+        for call in job.calls.iter() {
+            let mut args: Vec<Val> = Vec::new(&env);
+            for a in call.args.iter() {
+                args.push_back(a.into_val(&env));
+            }
+            let result = env.try_invoke_contract::<i128, soroban_sdk::Error>(
+                &job.target,
+                &call.function,
+                args,
+            );
+            if let Ok(Ok(value)) = result {
+                if value == call.expected {
+                    passed += 1;
+                }
+            }
+        }
+        job.passed = passed;
+        job.outcome = if passed == job.calls.len() {
+            Outcome::Pass
+        } else {
+            Outcome::Fail
+        };
+        env.storage().persistent().set(&key, &job);
+        env.storage()
+            .persistent()
+            .extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND_TO);
+        JobChecked { client, job_id, passed, outcome: job.outcome }.publish(&env);
+        Ok(job.outcome)
+    }
+
+    pub fn job_outcome(env: Env, client: Address, job_id: u64) -> Result<Outcome, Error> {
+        let job: JobRecord = env
+            .storage()
+            .persistent()
+            .get(&DataKey::Job(client, job_id))
+            .ok_or(Error::JobNotFound)?;
+        Ok(job.outcome)
     }
 
     pub fn wallet_outcome(env: Env, creator: Address, wallet: Address) -> Result<Outcome, Error> {
