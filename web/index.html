@@ -5,63 +5,110 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fulcrum: pay for results, not promises</title>
 <meta name="description" content="Pay creators and freelance developers only for results the Stellar chain can prove.">
+<link rel="icon" href="mark.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#050506;--ink:#F4F4F5;--mut:#8B8B93;--dim:#55555C;--line:rgba(255,255,255,.09);--panel:#0C0C0E;
---Pass:#7BE0A4;--Fail:#FF8F85;--Pending:#E8C879;--NotFound:#8B8B93;--Error:#FF8F85}
+:root{--bg:#07070a;--ink:#F4F1EC;--mut:#8D8A93;--dim:#55535C;--line:rgba(255,255,255,.09);--panel:#0D0D11;--glow:255,205,150;
+--Pass:#7BE0A4;--Fail:#FF8F85;--Pending:#E8C879;--NotFound:#8D8A93;--Error:#FF8F85}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body:not(.ready){overflow:hidden}a{color:inherit}
 .w{max-width:980px;margin:0 auto;padding:0 20px}
-nav{display:flex;align-items:center;justify-content:space-between;height:64px}
-.logo{font:600 22px Fraunces,Georgia,serif;letter-spacing:-.01em;text-decoration:none}
-.pill{display:inline-block;border:1px solid var(--line);background:#111114;border-radius:999px;padding:8px 18px;font-weight:500;font-size:14px;text-decoration:none}
-.pill.solid{background:var(--ink);color:#050506;border-color:var(--ink)}
-.hero{padding:88px 0 64px}
-.tag,.lbl{font:400 12px "JetBrains Mono",monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
-h1{font:500 clamp(34px,6vw,60px)/1.05 "Inter Tight",sans-serif;letter-spacing:-.045em;margin:18px 0 0;color:var(--mut);max-width:780px}
-h1 b{color:var(--ink);font-weight:500;display:block;margin-top:10px}
-.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:32px}
-section{padding:56px 0;border-top:1px solid var(--line)}
-h2{font:500 clamp(24px,3.4vw,34px)/1.15 "Inter Tight",sans-serif;letter-spacing:-.035em;margin:10px 0 8px;max-width:640px}
+.mark{display:block;color:currentColor}
+.mark .beam{transform-box:view-box;transform-origin:60px 40px;transform:rotate(-12deg)}
+.ready .mark.rock .beam,.rock:hover .beam{animation:rock 2.6s cubic-bezier(.2,.7,.2,1) both}
+.mark.still .beam{transform:rotate(0);animation:none!important}
+@keyframes rock{0%{transform:rotate(-14deg)}22%{transform:rotate(9deg)}42%{transform:rotate(-5deg)}60%{transform:rotate(3deg)}78%{transform:rotate(-1.2deg)}100%{transform:rotate(0)}}
+/* loader */
+#loader{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:32px 0;transition:opacity .8s ease .1s,visibility 0s 1s}
+.ready #loader{opacity:0;visibility:hidden;pointer-events:none}
+#loader .t{font:500 13px "Inter Tight";letter-spacing:.14em}
+#loader .mark{width:84px;animation:pulse 1.6s ease-in-out infinite}#loader .mark .beam{animation:rock 1.8s ease-in-out infinite}
+#count{font:500 15px "JetBrains Mono",monospace}
+@keyframes pulse{50%{filter:drop-shadow(0 0 22px rgba(var(--glow),.5))}}
+/* hero */
+.hero{position:relative;height:100vh;min-height:620px;overflow:hidden;background:radial-gradient(60% 55% at 50% 52%,rgba(var(--glow),.16),transparent 70%),radial-gradient(90% 70% at 20% 0%,#16192b 0,transparent 60%),#07070a}
+#sparks{position:absolute;inset:0;width:100%;height:100%}
+.top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:22px 28px;z-index:3}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}.brand .mark{width:40px}
+.brand b{font:600 26px Fraunces,Georgia,serif;letter-spacing:-.01em}
+.top nav a{font:500 12px "Inter Tight";letter-spacing:.14em;text-transform:uppercase;text-decoration:none;margin-left:24px;opacity:.85}.top nav a:hover{opacity:1}
+.core{position:absolute;inset:0;display:grid;place-items:center;z-index:2}
+.halo{position:absolute;width:min(62vw,520px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(var(--glow),.35),rgba(var(--glow),0) 65%);filter:blur(20px);opacity:0;transition:opacity 2s ease .6s}
+.ready .halo{opacity:1}
+.hero .big-mark{width:min(46vw,300px);color:#FFEBD6;filter:drop-shadow(0 0 40px rgba(var(--glow),.55));opacity:0;transform:scale(.92);transition:opacity 1.2s ease .3s,transform 1.6s cubic-bezier(.2,.7,.2,1) .3s}
+.ready .hero .big-mark{opacity:1;transform:none}
+.cta{position:absolute;left:0;right:0;bottom:118px;display:flex;justify-content:center;gap:10px;z-index:3;flex-wrap:wrap;padding:0 16px}
+.pill{display:inline-block;border:1px solid var(--line);background:rgba(20,20,26,.7);backdrop-filter:blur(8px);border-radius:999px;padding:9px 20px;font-weight:500;font-size:14px;text-decoration:none}
+.pill.solid{background:var(--ink);color:#07070a;border-color:var(--ink)}
+.words{position:absolute;left:0;right:0;bottom:40px;display:flex;justify-content:space-between;padding:0 28px;z-index:2;font:500 clamp(14px,2.4vw,24px) "Inter Tight";letter-spacing:.32em;text-transform:uppercase;color:rgba(244,241,236,.28)}
+.scroll{position:absolute;left:50%;bottom:0;width:1px;height:30px;background:linear-gradient(var(--ink),transparent);z-index:2;opacity:.6}
+/* text */
+section{padding:72px 0;border-top:1px solid var(--line)}
+.lbl,.tag{font:400 12px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+h2{font:500 clamp(26px,3.6vw,38px)/1.12 "Inter Tight",sans-serif;letter-spacing:-.035em;margin:10px 0 8px;max-width:680px}
 .lead{color:var(--mut);max-width:620px;margin:0 0 28px}
+.about{border-top:0;padding:120px 0 80px}
+.big{font:500 clamp(28px,5vw,54px)/1.12 "Inter Tight",sans-serif;letter-spacing:-.045em;margin:0;max-width:900px}
+.big span{color:#33323a;transition:color .25s}.big span.on{color:var(--ink)}
+.div{display:flex;align-items:center;gap:22px;max-width:980px;margin:0 auto;padding:0 20px;color:#B9B4AC}
+.div i{flex:1;height:1px;background:var(--line)}.div .mark{width:34px;opacity:.9;filter:drop-shadow(0 0 14px rgba(var(--glow),.35))}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .8s ease,transform .8s ease}.rv.in{opacity:1;transform:none}
+/* live rows */
 .stats{display:flex;gap:36px;flex-wrap:wrap;margin:0 0 22px;font-family:"JetBrains Mono",monospace}
 .stats div{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
-.stats b{display:block;font:500 34px "Inter Tight",sans-serif;color:var(--ink);letter-spacing:-.03em}
+.stats b{display:block;font:500 36px "Inter Tight",sans-serif;color:var(--ink);letter-spacing:-.03em}
 .head,.r{display:grid;grid-template-columns:minmax(150px,230px) 1fr 78px;gap:16px;align-items:center}
-.head{padding:0 0 8px}
-.r{padding:11px 0;border-top:1px solid var(--line)}
+.head{padding:0 0 8px}.r{padding:11px 0;border-top:1px solid var(--line)}
 .n{font-weight:500}.n small{display:block;font:400 12px "JetBrains Mono",monospace;color:var(--dim);overflow-wrap:anywhere}
 .n small a{text-decoration:none}.n small a:hover{color:var(--ink)}
 .strip{height:22px;color:var(--mut);background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 5px);filter:drop-shadow(0 0 6px currentColor);opacity:.95}
 .strip.Fail{width:38%}.strip.Pending,.strip.NotFound,.strip.Loading{width:12%}
 .b{font:500 13px "JetBrains Mono",monospace;text-align:right}
 .Pass{color:var(--Pass)}.Fail,.Error{color:var(--Fail)}.Pending,.Loading{color:var(--Pending)}.NotFound{color:var(--NotFound)}
-.steps{display:grid;gap:0}
+.bar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:18px;font:400 12px "JetBrains Mono",monospace;color:var(--dim)}
+button{font:500 13px "Inter Tight",sans-serif;border:1px solid var(--line);background:#111116;color:var(--ink);border-radius:999px;padding:7px 16px;cursor:pointer}
 .st{display:grid;grid-template-columns:48px 1fr;gap:12px;padding:20px 0;border-top:1px solid var(--line)}
 .st i{font:400 13px "JetBrains Mono",monospace;color:var(--dim);font-style:normal;padding-top:4px}
 .st h3{margin:0 0 4px;font:500 20px "Inter Tight",sans-serif;letter-spacing:-.02em}.st p{margin:0;color:var(--mut);max-width:640px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
 .card h3{margin:8px 0 6px;font:500 20px "Inter Tight",sans-serif;letter-spacing:-.02em}.card p{margin:0 0 14px;color:var(--mut)}
 .card .o{font:400 13px "JetBrains Mono",monospace;display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0}
-.bar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:18px;font:400 12px "JetBrains Mono",monospace;color:var(--dim)}
-button{font:500 13px "Inter Tight",sans-serif;border:1px solid var(--line);background:#111114;color:var(--ink);border-radius:999px;padding:7px 16px;cursor:pointer}
-footer{padding:40px 0 64px;border-top:1px solid var(--line);color:var(--dim);font:400 12px "JetBrains Mono",monospace}
-@media (max-width:640px){.two{grid-template-columns:1fr}.head,.r{grid-template-columns:1fr 70px}.strip{grid-column:1/3;order:3}.head span:nth-child(2){display:none}.hero{padding:56px 0 40px}}
+footer{border-top:1px solid var(--line);padding:90px 0 56px;text-align:center}
+footer .mark{width:120px;margin:0 auto 28px;color:#FFEBD6;filter:drop-shadow(0 0 34px rgba(var(--glow),.45))}
+footer .tg{font:500 clamp(24px,4vw,40px) "Inter Tight";letter-spacing:-.04em;margin:0 0 14px}
+footer small{font:400 12px "JetBrains Mono",monospace;color:var(--dim)}
+@media (max-width:640px){.two{grid-template-columns:1fr}.head,.r{grid-template-columns:1fr 70px}.strip{grid-column:1/3;order:3}.head span:nth-child(2){display:none}.top{padding:16px}.top nav a{margin-left:14px}.words{padding:0 16px;letter-spacing:.2em}.cta{bottom:96px}section{padding:56px 0}.about{padding:88px 0 56px}}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.mark .beam{animation:none!important;transform:none}}
 </style>
 </head>
 <body>
-<div class="w">
-<nav><a class="logo" href="#">Fulcrum</a><a class="pill" href="https://github.com/Abhishek-079/fulcrum" target="_blank" rel="noopener">GitHub</a></nav>
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="fm" viewBox="0 0 120 100"><path d="M60 46 L84 90 L36 90 Z" fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round"/><g class="beam"><rect x="4" y="30" width="112" height="20" rx="10" fill="currentColor"/></g></symbol></defs></svg>
+
+<div id="loader"><span class="t">LOADING</span><svg class="mark" viewBox="0 0 120 100"><path d="M60 46 L84 90 L36 90 Z" fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round"/><g class="beam"><rect x="4" y="30" width="112" height="20" rx="10" fill="currentColor"/></g></svg><span id="count">0</span></div>
 
 <header class="hero">
-  <span class="tag">Built on Stellar &middot; Testnet</span>
-  <h1>Today, creators are paid for views and developers for &ldquo;it works.&rdquo; Nobody can check either.<b>Fulcrum pays only for results the chain can prove.</b></h1>
-  <div class="cta"><a class="pill solid" href="#live">See live results</a><a class="pill" href="#act">Try it</a><a class="pill" href="#how">How it works</a></div>
+  <canvas id="sparks"></canvas>
+  <div class="top"><a class="brand" href="#"><svg class="mark rock" viewBox="0 0 120 100"><path d="M60 46 L84 90 L36 90 Z" fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round"/><g class="beam"><rect x="4" y="30" width="112" height="20" rx="10" fill="currentColor"/></g></svg><b>Fulcrum</b></a>
+    <nav><a href="#live">Live</a><a href="#act">Try it</a><a href="https://github.com/Abhishek-079/fulcrum" target="_blank" rel="noopener">GitHub</a></nav></div>
+  <div class="core"><div class="halo"></div><svg class="mark rock big-mark" viewBox="0 0 120 100"><path d="M60 46 L84 90 L36 90 Z" fill="currentColor" stroke="currentColor" stroke-width="10" stroke-linejoin="round"/><g class="beam"><rect x="4" y="30" width="112" height="20" rx="10" fill="currentColor"/></g></svg></div>
+  <div class="cta"><a class="pill solid" href="#live">See live results</a><a class="pill" href="#how">How it works</a></div>
+  <div class="words"><span>Verified</span><span>On-chain</span><span>Payouts</span></div>
+  <div class="scroll"></div>
 </header>
 
+<div class="w">
+<section class="about">
+  <span class="tag">Built on Stellar &middot; Testnet</span>
+  <p class="big" id="big" style="margin-top:18px">Today, creators are paid for views and developers for &ldquo;it works.&rdquo; Nobody can check either. Fulcrum pays only for results the chain can prove.</p>
+</section>
+</div>
+
+<div class="div rv"><i></i><svg class="mark rock still"><use href="#fm"/></svg><i></i></div>
+
+<div class="w">
 <section id="live">
   <span class="lbl">Live from Stellar testnet</span>
   <h2>Every result below is read straight from a contract.</h2>
@@ -71,36 +118,63 @@ footer{padding:40px 0 64px;border-top:1px solid var(--line);color:var(--dim);fon
   <div id="rows"></div>
   <div class="bar"><button id="refresh">Refresh</button><span id="status">Loading...</span><span id="contract"></span></div>
 </section>
+</div>
 
-<section id="act"></section>
+<div class="div rv"><i></i><svg class="mark rock still"><use href="#fm"/></svg><i></i></div>
 
+<div class="w"><section id="act"></section></div>
+
+<div class="div rv"><i></i><svg class="mark rock still"><use href="#fm"/></svg><i></i></div>
+
+<div class="w">
 <section id="how">
   <span class="lbl">How it works</span>
   <h2>Set the bar first. Let the chain judge. Release by rule.</h2>
-  <div class="steps">
+  <div style="margin-top:20px">
     <div class="st"><i>01</i><div><h3>The client fixes the rule</h3><p>A minimum wallet balance for a creator's audience, or up to five test calls for a developer's contract. It is signed on-chain before any work starts, so the bar cannot move.</p></div></div>
     <div class="st"><i>02</i><div><h3>The contract checks the result</h3><p>It reads balances at two points in time, or calls the developer's contract itself and compares the answers. Anyone can trigger the check.</p></div></div>
     <div class="st"><i>03</i><div><h3>An existing escrow pays out</h3><p>Funds sit in a Trustless Work escrow. Fulcrum never holds them. A Pass lets the payee release, and a dispute resolver is named per job.</p></div></div>
   </div>
-</section>
-
-<section>
-  <span class="lbl">Two rules</span>
-  <h2>One for creators. One for developers.</h2>
-  <div class="two" style="margin-top:24px">
+  <div class="two">
     <div class="card"><span class="lbl">Wallet rule</span><h3>Did the wallets stay?</h3><p>Wallets join a creator's campaign. The contract checks their USDC balance at two checkpoints, a set window apart.</p><div class="o"><span>Balance kept</span><span class="Pass">Pass</span></div><div class="o"><span>Funds moved away</span><span class="Fail">Fail</span></div></div>
     <div class="card"><span class="lbl">Contract check</span><h3>Does the code do what was asked?</h3><p>The client stores up to five test calls. The contract runs them on the developer's deployed contract.</p><div class="o"><span>All calls match</span><span class="Pass">Pass</span></div><div class="o"><span>Any call wrong, or it crashes</span><span class="Fail">Fail</span></div></div>
   </div>
 </section>
-
-<section>
-  <span class="lbl">Trust model</span>
-  <h2>Nobody has to be trusted.</h2>
-  <p class="lead">No custody, no single reporter, no AI deciding who gets paid. The rule is public, the check is public, and the escrow is an existing contract, not ours.</p>
-</section>
-
-<footer>Fulcrum &middot; testnet only &middot; built for the Stellar Community Fund Instaward</footer>
 </div>
+
+<footer><div class="w">
+  <svg class="mark rock"><use href="#fm"/></svg>
+  <p class="tg">Pay for results, not promises.</p>
+  <p class="lead" style="margin:0 auto 22px;max-width:520px">No custody, no single reporter, no AI deciding who gets paid. The rule is public, the check is public, and the escrow is an existing contract, not ours.</p>
+  <small>Fulcrum &middot; testnet only &middot; built for the Stellar Community Fund Instaward</small>
+</div></footer>
+
+<script>
+(function(){
+  var body=document.body, count=document.getElementById('count'), n=0, reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function ready(){body.classList.add('ready')}
+  if(reduce){ready();count.textContent='100'}else{var t0=performance.now();(function tick(t){var p=Math.min(1,(t-t0)/1900);n=Math.round(100*(1-Math.pow(1-p,2.2)));count.textContent=n;if(p<1)requestAnimationFrame(tick);else setTimeout(ready,250)})(t0)}
+  setTimeout(ready,4500);
+  // big text: words light up as you scroll
+  var big=document.getElementById('big'),words=big.innerHTML.split(/\s+/).map(function(w){return '<span>'+w+'</span>'}).join(' ');big.innerHTML=words;var sp=big.querySelectorAll('span');
+  function scrub(){var r=big.getBoundingClientRect(),vh=innerHeight,p=Math.min(1,Math.max(0,(vh*.85-r.top)/(vh*.55+r.height*.6)));var k=Math.round(p*sp.length*1.08);sp.forEach(function(s,i){s.classList.toggle('on',i<k)})}
+  addEventListener('scroll',scrub,{passive:true});addEventListener('resize',scrub);scrub();
+  // reveal
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.2});
+  document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
+  // sparks
+  var c=document.getElementById('sparks'),g=c.getContext('2d'),W,H,P=[],mx=0,my=0,dpr=Math.min(2,devicePixelRatio||1);
+  function size(){var r=c.getBoundingClientRect();W=r.width;H=r.height;c.width=W*dpr;c.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0)}
+  size();addEventListener('resize',size);
+  var N=innerWidth<640?70:130;for(var i=0;i<N;i++)P.push({x:Math.random(),y:Math.random(),r:Math.random()*1.8+.4,v:Math.random()*.00012+.00003,d:(Math.random()-.5)*.00004,h:Math.random()<.78?36:268,a:Math.random()*.6+.25,ph:Math.random()*6.28,z:Math.random()});
+  addEventListener('pointermove',function(e){mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+  var last=performance.now(),vis=true;new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(c);
+  (function loop(t){requestAnimationFrame(loop);if(!vis||reduce&&t>600)return;var dt=Math.min(40,t-last);last=t;g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';
+    P.forEach(function(p){p.y-=p.v*dt;p.x+=p.d*dt;if(p.y<-.02){p.y=1.02;p.x=Math.random()}var x=(p.x+mx*.03*p.z)*W,y=(p.y+my*.03*p.z)*H,tw=.6+.4*Math.sin(t*.002+p.ph);
+      g.beginPath();g.fillStyle='hsla('+p.h+',90%,'+(p.h>100?72:68)+'%,'+(p.a*tw)+')';g.shadowColor='hsla('+p.h+',100%,65%,.9)';g.shadowBlur=10+p.z*10;g.arc(x,y,p.r*(.7+p.z),0,6.283);g.fill()});
+    g.shadowBlur=0})(last);
+})();
+</script>
 <script src="stellar-sdk.min.js"></script>
 <script src="wallet-kit.js"></script>
 <script src="app.js"></script>
