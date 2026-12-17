@@ -23,29 +23,44 @@ async function readOutcome(cfg, fn, args) {
   return ['Pass', 'Fail', 'Pending'].includes(v) ? v : 'Error';
 }
 
-function row(name, meta, state) {
-  const label = state === 'NotFound' ? 'Not found' : state;
-  return `<div class="r"><span class="n">${name}<small>${meta}</small></span><span class="strip ${state}"></span><span class="b ${state}">${label}</span></div>`;
+const COPY = {
+  job: {
+    Pass: ['Code passed every test', 'The developer\'s contract gave the right answer on every test call. Payout unlocked.'],
+    Fail: ['Code failed a test', 'At least one answer was wrong, so the payout stays locked.'],
+    Pending: ['Still checking', 'The check has not been run yet.'],
+  },
+  wallet: {
+    Pass: ['Wallet kept its balance', 'This fan wallet held the required USDC at both checks. It counts toward the payout.'],
+    Fail: ['Wallet sent funds away', 'It dropped below the required balance, so it does not count.'],
+    Pending: ['Still checking', 'The second check has not been run yet.'],
+  },
+};
+function row(kind, state, link) {
+  if (state === 'NotFound' || state === 'Error') return '';
+  const [title, text] = COPY[kind][state];
+  const who = kind === 'job' ? 'Developer' : 'Creator';
+  const badge = state === 'Pass' ? 'PASS' : state === 'Fail' ? 'FAIL' : 'WAIT';
+  return `<div class="rc ${state}"><div class="rt"><span class="who">${who}</span><span class="badge">${badge}</span></div><h3>${title}</h3><p>${text}</p><a href="${link}" target="_blank" rel="noopener">See it on Stellar</a></div>`;
 }
 
 async function load() {
-  $('status').textContent = 'Reading from testnet...';
+  $('status').textContent = 'Checking the chain...';
   const cfg = await (await fetch('config.json', { cache: 'no-store' })).json();
   const { nativeToScVal, Address } = StellarSdk;
   const addr = (a) => new Address(a).toScVal();
-  $('contract').innerHTML = `Rule contract: <a href="${EXPLORER}contract/${cfg.rule}" target="_blank" rel="noopener"><code>${short(cfg.rule)}</code></a>`;
+  $('contract').innerHTML = `<a href="${EXPLORER}contract/${cfg.rule}" target="_blank" rel="noopener">View the contract</a>`;
   const jobs = await Promise.all(cfg.jobs.map(async (j) => ({
     j, s: await readOutcome(cfg, 'job_outcome', [addr(cfg.client), nativeToScVal(j.id, { type: 'u64' })]).catch(() => 'Error'),
   })));
   const wallets = await Promise.all(cfg.wallets.map(async (w) => ({
     w, s: await readOutcome(cfg, 'wallet_outcome', [addr(cfg.client), addr(w.address)]).catch(() => 'Error'),
   })));
-  const jrows = jobs.map(({ j, s }) => row(`Job ${j.id}: ${j.label}`, `contract check &middot; <a href="${EXPLORER}contract/${cfg.dev}" target="_blank" rel="noopener">${short(cfg.dev)}</a>`, s));
-  const wrows = wallets.map(({ w, s }) => row(w.label, `wallet rule &middot; <a href="${EXPLORER}account/${w.address}" target="_blank" rel="noopener">${short(w.address)}</a>`, s));
+  const jrows = jobs.map(({ s }) => row('job', s, `${EXPLORER}contract/${cfg.dev}`));
+  const wrows = wallets.map(({ w, s }) => row('wallet', s, `${EXPLORER}account/${w.address}`));
   $('rows').innerHTML = [...jrows, ...wrows].join('');
   const all = [...jobs, ...wallets].map((x) => x.s);
   const n = (k) => all.filter((s) => s === k).length;
-  $('stats').innerHTML = [['Pass', n('Pass')], ['Fail', n('Fail')], ['Pending', n('Pending')], ['Checks', all.length]]
+  $('stats').innerHTML = [['Passed', n('Pass')], ['Failed', n('Fail')]]
     .map(([l, v]) => `<div><b>${v}</b>${l}</div>`).join('');
   $('status').textContent = 'Updated ' + new Date().toLocaleTimeString();
 }
