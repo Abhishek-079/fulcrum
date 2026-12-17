@@ -3,194 +3,188 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fulcrum: pay for results, not promises</title>
-<meta name="description" content="Pay creators and freelance developers only for results the Stellar chain can prove.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0f0e'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%2321e6b0'/%3E%3C/svg%3E">
+<title>Fulcrum: get paid for results, not promises</title>
+<meta name="description" content="Fulcrum pays creators and developers only when a smart contract proves the work was done. Built on Stellar.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2314110F'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23C8FF3D'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff;--ink:#0b0f0e;--mut:#59635f;--dim:#8b9591;--line:rgba(11,15,14,.12);--panel:#f4f8f6;--mint:#21e6b0;--mintd:#00a67a;
---Pass:#0a9d6e;--Fail:#e0463f;--Pending:#b7791f;--NotFound:#8b9591;--Error:#e0463f}
+:root{--bg:#FFF4DF;--ink:#14110F;--mut:#4d453d;--dim:#7a7064;--line:#14110F;--panel:#fff;--violet:#7B5CFF;--lime:#C8FF3D;--pink:#FF7AC6;--orange:#FF9A3D;
+--Pass:#0A8F4E;--Fail:#E0312B;--Pending:#B7791F;--NotFound:#7a7064;--Error:#E0312B;--sh:5px 5px 0 var(--ink)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-body:not(.ready){overflow:hidden}a{color:inherit}
-.w{max-width:1040px;margin:0 auto;padding:0 24px}
-h1,h2,.d{font-family:Outfit,"Inter Tight",sans-serif;font-weight:500;letter-spacing:-.045em}
-.dot{color:var(--mint)}
-.roll{position:relative;display:inline-block;overflow:hidden;vertical-align:bottom;line-height:1.35;padding-bottom:3px;border-bottom:2px solid var(--mint);text-decoration:none;font:500 15px "Outfit";letter-spacing:.02em;text-transform:uppercase}
-.roll span{display:block;transition:transform .45s cubic-bezier(.7,0,.2,1)}.roll span+span{position:absolute;left:0;top:100%}.roll:hover span{transform:translateY(-100%)}
-/* loader */
-#loader{position:fixed;inset:0;background:#fff;z-index:60;display:grid;place-items:center;transition:transform .9s cubic-bezier(.77,0,.18,1) .1s}
-.ready #loader{transform:translateY(-101%)}
-#loader b{font:600 clamp(40px,8vw,84px) Outfit;letter-spacing:-.06em;animation:in .7s ease both}
-@keyframes in{from{opacity:0;transform:translateY(14px)}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+background-image:radial-gradient(rgba(20,17,15,.13) 1.2px,transparent 1.3px);background-size:22px 22px}
+a{color:inherit}
+.w{max-width:1120px;margin:0 auto;padding:0 22px}
+h1,h2,h3,.f{font-family:"Bricolage Grotesque","DM Sans",sans-serif;font-weight:800;letter-spacing:-.03em}
+.mono,.lbl{font-family:"Space Mono",monospace}
+.hl{background:linear-gradient(transparent 56%,var(--lime) 56% 94%,transparent 94%);padding:0 .06em}
+.hl.v{background:linear-gradient(transparent 56%,#cfc3ff 56% 94%,transparent 94%)}
+.hl.p{background:linear-gradient(transparent 56%,#ffc2e5 56% 94%,transparent 94%)}
+.btn,button{font:700 16px "DM Sans",sans-serif;background:var(--lime);color:var(--ink);border:2.5px solid var(--ink);border-radius:14px;box-shadow:var(--sh);padding:12px 20px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:transform .12s,box-shadow .12s}
+.btn:hover,button:hover{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.btn.v{background:var(--violet);color:#fff}.btn.p{background:var(--pink)}.btn.w2{background:#fff}
+/* nav */
+nav.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.wm{font:800 30px "Bricolage Grotesque";letter-spacing:-.05em;text-decoration:none;display:flex;align-items:center;gap:9px}
+.wm i{width:22px;height:22px;border-radius:50%;background:var(--lime);border:2.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.tag{font:700 12px "Space Mono",monospace;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:5px 12px;display:inline-block}
+.nr{display:flex;gap:10px;align-items:center}.nr .btn{padding:9px 16px;font-size:15px}
 /* hero */
-.hero{position:relative;height:100vh;min-height:640px;overflow:hidden;background:linear-gradient(#fff 30%,#f1f7f5)}
-#grid{position:absolute;inset:0;width:100%;height:100%}
-.fade{position:absolute;left:0;right:0;top:0;height:60%;background:linear-gradient(#fff 35%,rgba(255,255,255,0));pointer-events:none}
-.top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:22px 28px;z-index:5}
-.wm{font:600 32px Outfit;letter-spacing:-.06em;text-decoration:none}
-.top nav{display:flex;gap:26px}
-.hc{position:absolute;left:0;right:0;top:15vh;text-align:center;z-index:3;padding:0 20px}
-.hc h1{font-size:clamp(52px,10.5vw,132px);line-height:.92;margin:0 0 26px}
-.hc h1 .l{display:block;overflow:hidden;padding-bottom:.08em}.hc h1 .l i{display:block;font-style:normal;transform:translateY(105%);transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
-.ready .hc h1 .l i{transform:none}.ready .hc h1 .l:nth-child(2) i{transition-delay:.12s}
-.hc p{max-width:600px;margin:0 auto 22px;font-size:clamp(16px,1.7vw,19px);color:#1f2926;opacity:0;transition:opacity 1s ease .7s}
-.hc .roll{opacity:0;transition:opacity 1s ease .9s}.ready .hc p,.ready .hc .roll{opacity:1}
-.tag{font:400 12px "JetBrains Mono",monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--dim)}
-.tag b{color:var(--mintd);font-weight:500}
-/* marquee */
-.mq{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:22px 0;white-space:nowrap}
-.mq div{display:inline-block;animation:mq 38s linear infinite}
-.mq span{font:500 clamp(22px,3.2vw,34px) Outfit;letter-spacing:-.03em;margin:0 28px;color:#1b2421}.mq span+span::before{content:"/";color:var(--mint);margin-right:56px}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding:34px 0 70px}
+.hero h1{font-size:clamp(46px,7.4vw,92px);line-height:.95;margin:18px 0 20px}
+.hero p.sub{font-size:clamp(18px,2vw,22px);max-width:520px;margin:0 0 28px;color:var(--mut)}
+.pick{display:flex;gap:14px;flex-wrap:wrap}.pick .btn{font-size:18px;padding:15px 24px}
+.hint{margin-top:16px;font:400 13px "Space Mono",monospace;color:var(--dim)}
+.stage{position:relative;height:430px}
+.job{position:absolute;left:6%;right:2%;top:40px;background:#fff;border:3px solid var(--ink);border-radius:22px;box-shadow:9px 9px 0 var(--ink);padding:22px;transform:rotate(3deg);animation:fl 6s ease-in-out infinite}
+@keyframes fl{50%{transform:rotate(1deg) translateY(-8px)}}
+.job .hd{display:flex;justify-content:space-between;font:700 12px "Space Mono",monospace;color:var(--dim);margin-bottom:14px}
+.job .t{font:800 26px/1.05 "Bricolage Grotesque";letter-spacing:-.03em;margin-bottom:14px}
+.code{background:var(--ink);color:#d9ffa0;border-radius:12px;padding:12px 14px;font:400 13px/1.7 "Space Mono",monospace}
+.code b{color:#fff;font-weight:400}.code em{color:var(--pink);font-style:normal}
+.stamp{position:absolute;right:-6px;bottom:-26px;font:800 44px "Bricolage Grotesque";color:var(--Pass);border:5px solid var(--Pass);border-radius:14px;padding:2px 16px;background:rgba(255,255,255,.9);transform:rotate(-11deg);animation:st .7s cubic-bezier(.3,1.6,.5,1) .9s both}
+@keyframes st{from{transform:rotate(-11deg) scale(2.4);opacity:0}}
+.coin{position:absolute;width:64px;height:64px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font:800 26px "Bricolage Grotesque";box-shadow:4px 4px 0 var(--ink);animation:sp 7s linear infinite}
+.coin.a{background:var(--orange);left:-4px;top:2px}.coin.b{background:var(--violet);color:#fff;left:2%;bottom:10px;animation-duration:9s;width:52px;height:52px}.coin.c{background:var(--pink);right:10%;top:-6px;width:46px;height:46px;animation-duration:8s}
+@keyframes sp{50%{transform:translateY(-14px) rotate(180deg)}to{transform:rotate(360deg)}}
+/* ticker */
+.tick{background:var(--ink);color:var(--lime);border-block:3px solid var(--ink);overflow:hidden;white-space:nowrap;transform:rotate(-1.2deg);margin:10px -20px}
+.tick div{display:inline-block;animation:mq 30s linear infinite;padding:14px 0}
+.tick span{font:800 22px "Bricolage Grotesque";letter-spacing:-.01em;margin:0 18px}.tick span::after{content:"\2605";margin-left:36px;color:var(--pink)}
 @keyframes mq{to{transform:translateX(-50%)}}
-/* statement */
-.state{text-align:center;padding:150px 0 120px;border:0}
-.state h2{font-size:clamp(48px,8vw,104px);line-height:.95;margin:0 0 24px}
-.state p{max-width:560px;margin:0 auto 26px;color:var(--mut);font-size:19px}
-section{padding:96px 0;border-top:1px solid var(--line)}
-h2{font-size:clamp(34px,5vw,60px);line-height:1;margin:14px 0 14px}
-.lead{color:var(--mut);max-width:620px;margin:0 0 30px}
-.lbl{font:400 12px "JetBrains Mono",monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--dim)}.lbl::before{content:"/ ";color:var(--mint)}
-.head.lbl::before{content:none}
-.rv{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+/* sections */
+section{padding:84px 0}
+.lbl{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:4px 12px;display:inline-block}
+h2{font-size:clamp(34px,5.2vw,62px);line-height:1;margin:16px 0 12px}
+.lead{max-width:600px;color:var(--mut);font-size:19px;margin:0 0 30px}
+.rv{opacity:0;transform:translateY(26px) rotate(.4deg);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+/* how */
+.tabs2{display:inline-flex;margin-top:14px;background:#fff;border:3px solid var(--ink);border-radius:99px;padding:5px;box-shadow:var(--sh);margin-bottom:34px}
+.tabs2 button{box-shadow:none;border:0;border-radius:99px;background:transparent;padding:10px 22px;font-size:17px}
+.tabs2 button.on{background:var(--ink);color:var(--lime)}.tabs2 button:hover{transform:none}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.step{background:#fff;border:3px solid var(--ink);border-radius:22px;box-shadow:var(--sh);padding:26px;position:relative}
+.step:nth-child(1){transform:rotate(-1.2deg)}.step:nth-child(2){transform:rotate(.8deg)}.step:nth-child(3){transform:rotate(-.6deg)}
+.step .n{position:absolute;top:-20px;left:20px;width:44px;height:44px;border-radius:50%;background:var(--lime);border:3px solid var(--ink);display:grid;place-items:center;font:800 22px "Bricolage Grotesque"}
+.step:nth-child(2) .n{background:var(--pink)}.step:nth-child(3) .n{background:var(--violet);color:#fff}
+.step h3{font-size:26px;line-height:1.05;margin:12px 0 8px}.step p{margin:0;color:var(--mut)}
+.step .eg{margin-top:14px;font:400 13px/1.5 "Space Mono",monospace;background:var(--bg);border:2px dashed var(--ink);border-radius:10px;padding:8px 10px}
 /* live */
-.stats{display:flex;gap:clamp(24px,6vw,70px);flex-wrap:wrap;margin:0 0 30px;font-family:"JetBrains Mono",monospace}
-.stats div{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
-.stats b{display:block;font:500 clamp(56px,8vw,96px)/1 Outfit;color:var(--ink);letter-spacing:-.05em}
-.head,.r{display:grid;grid-template-columns:minmax(150px,240px) 1fr 78px;gap:16px;align-items:center}
-.head{padding:0 0 10px}.r{padding:13px 0;border-top:1px solid var(--line)}
-.n{font-weight:500}.n small{display:block;font:400 12px "JetBrains Mono",monospace;color:var(--dim);overflow-wrap:anywhere}
-.n small a{text-decoration:none}.n small a:hover{color:var(--ink)}
-.strip{height:22px;color:var(--mut);background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 5px);filter:none!important}
+.live{background:#fff;border:3px solid var(--ink);border-radius:26px;box-shadow:9px 9px 0 var(--ink);padding:30px}
+.stats{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 26px}
+.stats div{font:700 12px "Space Mono",monospace;text-transform:uppercase;border:3px solid var(--ink);border-radius:16px;padding:12px 20px;min-width:120px;background:var(--bg)}
+.stats div:nth-child(1){background:var(--lime)}.stats div:nth-child(2){background:#ffc2e5}.stats div:nth-child(3){background:#ffe3a3}
+.stats b{display:block;font:800 56px/1 "Bricolage Grotesque";letter-spacing:-.04em}
+.head,.r{display:grid;grid-template-columns:minmax(150px,250px) 1fr 80px;gap:16px;align-items:center}
+.head{padding:0 0 8px;font-size:12px;border:0;background:none;box-shadow:none;border-radius:0;padding-left:0}
+.head.lbl{border:0;background:none;padding:0 0 8px;color:var(--dim)}
+.r{padding:13px 0;border-top:2px dashed rgba(20,17,15,.35)}
+.n{font-weight:700}.n small{display:block;font:400 12px "Space Mono",monospace;color:var(--dim);overflow-wrap:anywhere}
+.n small a{text-decoration:none}.n small a:hover{color:var(--ink);text-decoration:underline}
+.strip{height:24px;color:var(--mut);background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 8px);filter:none!important;border-radius:3px}
 .strip.Fail{width:38%}.strip.Pending,.strip.NotFound,.strip.Loading{width:12%}
-.b{font:500 13px "JetBrains Mono",monospace;text-align:right}
+.b{font:700 13px "Space Mono",monospace;text-align:right}
 .Pass{color:var(--Pass)}.Fail,.Error{color:var(--Fail)}.Pending,.Loading{color:var(--Pending)}.NotFound{color:var(--NotFound)}
-.bar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:20px;font:400 12px "JetBrains Mono",monospace;color:var(--dim)}
-button{font:500 13px "Outfit",sans-serif;letter-spacing:.03em;text-transform:uppercase;border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:8px 18px;cursor:pointer;transition:background .25s,color .25s}
-button:hover{background:var(--mint);border-color:var(--mint)}
-#act .tabs button.on,#act .go button{background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important}
-#act .go button:hover{background:var(--mint)!important;color:var(--ink)!important}
-#act input{background:#fff!important;color:var(--ink)!important;border-color:rgba(11,15,14,.2)!important}
-#act .panel{background:var(--panel)!important;border-radius:22px!important}
-/* work list */
-.row{display:grid;grid-template-columns:90px 1fr 1.1fr;gap:24px;align-items:baseline;padding:34px 12px;border-top:1px solid var(--line);transition:background .35s,padding .35s;border-radius:6px}
-.row:hover{background:var(--panel);padding-left:26px}
-.row .k{font:500 13px "JetBrains Mono",monospace;color:var(--mintd)}
-.row h3{margin:0;font:500 clamp(26px,3.6vw,42px)/1.05 Outfit;letter-spacing:-.04em}
-.row p{margin:0;color:var(--mut)}
-.rows{border-bottom:1px solid var(--line)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:46px}
-.card{background:var(--panel);border-radius:26px;padding:30px}
-.card h3{margin:10px 0 8px;font:500 28px/1.05 Outfit;letter-spacing:-.04em}.card p{margin:0 0 18px;color:var(--mut)}
-.card .o{font:400 13px "JetBrains Mono",monospace;display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0}
-/* close */
-.close{text-align:center;padding:140px 0 60px}
-.close h2{font-size:clamp(40px,7vw,92px);line-height:.95;margin:0 0 30px}
-footer{overflow:hidden;text-align:center;padding-top:10px}
-footer small{display:block;font:400 12px "JetBrains Mono",monospace;color:var(--dim);padding:0 20px 8px}
-footer .big{font:600 27vw/.72 Outfit;letter-spacing:-.07em;margin:0 0 -.02em;color:var(--ink);white-space:nowrap}
-#cur{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:1.5px solid var(--mint);border-radius:50%;pointer-events:none;z-index:70;opacity:0;transition:opacity .3s,width .3s,height .3s,margin .3s,background .3s}
-#cur.h{width:62px;height:62px;margin:-31px 0 0 -31px;background:rgba(33,230,176,.16)}
-@media (hover:none){#cur{display:none}}
-@media (max-width:700px){.two{grid-template-columns:1fr}.row{grid-template-columns:1fr;gap:6px;padding:26px 6px}.head,.r{grid-template-columns:1fr 70px}.strip{grid-column:1/3;order:3}.head span:nth-child(2){display:none}.top{padding:16px}.top nav{gap:16px}.hc{top:13vh}section{padding:64px 0}.state{padding:90px 0 70px}}
-@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.mq div{animation:none}}
+.bar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:20px;font:400 12px "Space Mono",monospace;color:var(--dim)}
+.bar button{padding:8px 16px;font-size:14px;box-shadow:3px 3px 0 var(--ink)}
+/* try (act.js) */
+#try .panel{box-shadow:9px 9px 0 var(--ink)}
+#act .tabs button{background:#fff;box-shadow:3px 3px 0 var(--ink);padding:9px 16px;font-size:15px}
+#act .tabs button.on{background:var(--violet)!important;color:#fff!important;border-color:var(--ink)!important}
+#act .go button{background:var(--lime)!important;color:var(--ink)!important;border-color:var(--ink)!important}
+#act .panel{background:#fff!important;border:3px solid var(--ink)!important;border-radius:22px!important;box-shadow:9px 9px 0 var(--ink)}
+#act input{background:var(--bg)!important;color:var(--ink)!important;border:2.5px solid var(--ink)!important;border-radius:10px!important}
+#act label,#act .who,#act .msg,#act .note{color:var(--mut)!important}
+#act h2{font-size:clamp(34px,5.2vw,62px)}
+#act .lbl{margin-bottom:0}
+#act .who{margin-bottom:6px}
+/* why */
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.why div{border:3px solid var(--ink);border-radius:22px;padding:24px;box-shadow:var(--sh)}
+.why div:nth-child(1){background:var(--lime);transform:rotate(-1deg)}.why div:nth-child(2){background:#ffc2e5;transform:rotate(1deg)}.why div:nth-child(3){background:#cfc3ff;transform:rotate(-.6deg)}
+.why h3{font-size:28px;line-height:1;margin:0 0 8px}.why p{margin:0}
+/* cta + footer */
+.cta{background:var(--violet);color:#fff;border:3px solid var(--ink);border-radius:32px;box-shadow:10px 10px 0 var(--ink);padding:clamp(30px,6vw,70px);text-align:center;margin:20px 0 60px}
+.cta h2{font-size:clamp(38px,7vw,84px);margin:0 0 22px;line-height:.95}.cta .hl{background:linear-gradient(transparent 56%,rgba(200,255,61,.9) 56% 94%,transparent 94%);color:var(--ink)}
+footer{padding:0 0 46px;font:400 12px "Space Mono",monospace;color:var(--mut);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{font-weight:700}
+@media (max-width:860px){.hero{grid-template-columns:1fr;padding-bottom:40px}.stage{height:360px}.steps,.why{grid-template-columns:1fr;gap:34px}.step:nth-child(n),.why div:nth-child(n){transform:none}section{padding:60px 0}.head,.r{grid-template-columns:1fr 70px}.strip{grid-column:1/3;order:3}.head span:nth-child(2){display:none}.live{padding:20px}.nr .tag{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<div id="loader"><b>fulcrum<span class="dot">.</span></b></div>
-<div id="cur"></div>
-
-<header class="hero">
-  <canvas id="grid"></canvas><div class="fade"></div>
-  <div class="top"><a class="wm" href="#">fulcrum<span class="dot">.</span></a>
-    <nav><a class="roll" href="#act"><span>Try it</span><span>Try it</span></a><a class="roll" href="https://github.com/Abhishek-079/fulcrum" target="_blank" rel="noopener"><span>GitHub</span><span>GitHub</span></a></nav></div>
-  <div class="hc">
-    <h1><span class="l"><i>Pay for</i></span><span class="l"><i>results<span class="dot">.</span></i></span></h1>
-    <p>Fulcrum pays creators and freelance developers only for results the Stellar chain can prove. The rule is set first. A contract checks. An escrow pays.</p>
-    <a class="roll" href="#live"><span>See live results &rarr;</span><span>See live results &rarr;</span></a>
-  </div>
-</header>
-
-<div class="mq" aria-hidden="true"><div><span>Stellar</span><span>Soroban</span><span>Trustless Work</span><span>USDC</span><span>Freighter</span><span>xBull</span><span>Albedo</span><span>LOBSTR</span><span>Stellar</span><span>Soroban</span><span>Trustless Work</span><span>USDC</span><span>Freighter</span><span>xBull</span><span>Albedo</span><span>LOBSTR</span></div></div>
-
-<section class="state rv">
-  <div class="w"><h2>Prove it<span class="dot">.</span></h2>
-  <p>Creators are paid for views and developers for &ldquo;it works.&rdquo; Nobody can check either. Here, the check is public, and so is the result.</p>
-  <a class="roll" href="#how"><span>See how &rarr;</span><span>See how &rarr;</span></a></div>
-</section>
-
 <div class="w">
-<section id="live">
-  <span class="lbl">Live from Stellar testnet</span>
-  <h2>Read straight from a contract<span class="dot">.</span></h2>
-  <p class="lead">No dashboard owner, no reporter, no screenshot. Anyone can run a check, and the contract records Pass or Fail.</p>
-  <div class="stats" id="stats"></div>
-  <div class="head lbl"><span>Check</span><span>Result</span><span style="text-align:right">Status</span></div>
-  <div id="rows"></div>
-  <div class="bar"><button id="refresh">Refresh</button><span id="status">Loading...</span><span id="contract"></span></div>
-</section>
-<section id="act"></section>
+  <nav class="top"><a class="wm f" href="#"><i></i>fulcrum</a>
+    <div class="nr"><span class="tag">STELLAR TESTNET</span><a class="btn w2" href="#try">Try it live</a></div></nav>
 
-<section id="how">
-  <span class="lbl">How it works</span>
-  <h2>Set the bar. Let the chain judge<span class="dot">.</span></h2>
-  <div class="rows" style="margin-top:34px">
-    <div class="row"><span class="k">01</span><h3>Fix the rule.</h3><p>A minimum wallet balance for a creator's audience, or up to five test calls for a developer's contract. It is signed on-chain before work starts, so the bar cannot move.</p></div>
-    <div class="row"><span class="k">02</span><h3>Check on-chain.</h3><p>The contract reads balances at two points in time, or calls the developer's contract and compares the answers. Anyone can trigger the check.</p></div>
-    <div class="row"><span class="k">03</span><h3>Pay by rule.</h3><p>Funds sit in a Trustless Work escrow. Fulcrum never holds them. A Pass lets the payee release, and a dispute resolver is named per job.</p></div>
-  </div>
-  <div class="two">
-    <div class="card"><span class="lbl">Wallet rule</span><h3>Did the wallets stay?</h3><p>Wallets join a creator's campaign. The contract checks their USDC balance at two checkpoints, a set window apart.</p><div class="o"><span>Balance kept</span><span class="Pass">Pass</span></div><div class="o"><span>Funds moved away</span><span class="Fail">Fail</span></div></div>
-    <div class="card"><span class="lbl">Contract check</span><h3>Does the code do what was asked?</h3><p>The client stores up to five test calls. The contract runs them on the developer's deployed contract.</p><div class="o"><span>All calls match</span><span class="Pass">Pass</span></div><div class="o"><span>Any call wrong, or it crashes</span><span class="Fail">Fail</span></div></div>
-  </div>
-</section>
+  <header class="hero">
+    <div>
+      <span class="tag">WEB3 &middot; PAID ON PROOF</span>
+      <h1>Get paid for <span class="hl">results</span>. Not <span class="hl p">promises</span>.</h1>
+      <p class="sub">Fulcrum is a smart contract that checks the work. If it passes, the money moves. No middlemen, no &ldquo;trust me&rdquo;.</p>
+      <div class="pick"><a class="btn v" href="#how" data-role="creator">I'm a creator</a><a class="btn p" href="#how" data-role="dev">I'm a developer</a></div>
+      <div class="hint">Pick one to see how you get paid.</div>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="coin a">$</div><div class="coin b">$</div><div class="coin c">$</div>
+      <div class="job"><div class="hd"><span>JOB #1</span><span>ON-CHAIN</span></div>
+        <div class="t">5 test calls on a dev's contract</div>
+        <div class="code"><b>add</b>(2, 3) <em>&rarr;</em> 5 &nbsp;ok<br><b>add</b>(10, 4) <em>&rarr;</em> 14 ok<br><b>mul</b>(3, 4) <em>&rarr;</em> 12 ok<br>payout <em>&rarr;</em> unlocked</div>
+        <div class="stamp">PASS</div></div>
+    </div>
+  </header>
 </div>
 
-<div class="close rv"><div class="w"><h2>Pay for results,<br>not promises<span class="dot">.</span></h2>
-  <a class="roll" href="#act"><span>Try it on testnet &rarr;</span><span>Try it on testnet &rarr;</span></a></div></div>
-<footer><small>Fulcrum &middot; testnet only &middot; built for the Stellar Community Fund Instaward</small><div class="big">fulcrum<span class="dot">.</span></div></footer>
+<div style="overflow:hidden;padding:12px 0"><div class="tick" aria-hidden="true"><div><span>Paid on proof</span><span>No middlemen</span><span>Built on Stellar</span><span>Open to everyone</span><span>Creators + devs</span><span>Paid on proof</span><span>No middlemen</span><span>Built on Stellar</span><span>Open to everyone</span><span>Creators + devs</span></div></div></div>
+
+<div class="w">
+<section id="how">
+  <span class="lbl rv">How you get paid</span>
+  <h2 class="rv">Three steps. <span class="hl v">No arguing.</span></h2>
+  <div class="tabs2" role="tablist"><button class="on" data-role="creator">For creators</button><button data-role="dev">For developers</button></div>
+  <div class="steps" id="steps"></div>
+</section>
+
+<section id="live">
+  <span class="lbl rv">Live proof</span>
+  <h2 class="rv">Don't trust us. <span class="hl">Check the chain.</span></h2>
+  <p class="lead rv">Every row below is read straight from a contract on Stellar testnet right now.</p>
+  <div class="live rv">
+    <div class="stats" id="stats"></div>
+    <div class="head lbl"><span>Check</span><span>Result</span><span style="text-align:right">Status</span></div>
+    <div id="rows"></div>
+    <div class="bar"><button id="refresh">Refresh</button><span id="status">Loading...</span><span id="contract"></span></div>
+  </div>
+</section>
+
+<section id="try"><div id="act"></div></section>
+
+<section>
+  <span class="lbl rv">Why it's different</span>
+  <h2 class="rv">Nobody can <span class="hl p">cheat</span>. Not even us.</h2>
+  <div class="why rv" style="margin-top:34px">
+    <div><h3>We never hold your money</h3><p>Funds sit in an existing escrow, Trustless Work. Not in Fulcrum.</p></div>
+    <div><h3>No one decides by hand</h3><p>A contract runs the check. No reporter, no screenshots, no AI judge.</p></div>
+    <div><h3>The bar can't move</h3><p>The rule is signed on-chain before the work starts. Everyone can read it.</p></div>
+  </div>
+</section>
+
+<div class="cta rv"><h2>Get paid for <span class="hl">proof</span>.</h2><a class="btn" href="#try">Try it on testnet</a></div>
+<footer><span>fulcrum &middot; testnet only &middot; built for the Stellar Community Fund Instaward</span><a href="https://github.com/Abhishek-079/fulcrum" target="_blank" rel="noopener">GitHub</a></footer>
+</div>
 
 <script>
 (function(){
-  var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  setTimeout(function(){document.body.classList.add('ready')},reduce?100:1300);
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});
+  var D={creator:[["Brand sets the bar","A brand says what counts, like 100 of your fans holding at least 5 USDC. It is signed on-chain, so it can't change.","bar: keep 5 USDC"],["Your fans join","Fans join your campaign from their wallet. The contract checks their balance twice, a set time apart.","check 1 ... check 2"],["Pass means you get paid","Enough wallets kept the bar? The contract says Pass and the escrow pays you. If not, it doesn't.","Pass = payout unlocked"]],
+  dev:[["Client writes the tests","The client saves up to five test calls, like add(2, 3) must return 5. It is signed on-chain first.","add(2,3) = 5"],["You deploy your contract","Deploy it to Stellar. Anyone can press check, and the contract calls yours and compares the answers.","check -> runs your code"],["Pass means you get paid","Every answer right? Pass, and the escrow pays you. A wrong answer or a crash is a Fail.","Pass = payout unlocked"]]};
+  var box=document.getElementById('steps'),tabs=document.querySelectorAll('.tabs2 button');
+  function show(r){tabs.forEach(function(b){b.classList.toggle('on',b.dataset.role==r)});
+    box.innerHTML=D[r].map(function(s,i){return '<div class="step"><div class="n">'+(i+1)+'</div><h3>'+s[0]+'</h3><p>'+s[1]+'</p><div class="eg">'+s[2]+'</div></div>'}).join('')}
+  show('creator');
+  document.querySelectorAll('[data-role]').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.role)})});
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
   document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
-  // cursor ring
-  var cur=document.getElementById('cur'),cx=0,cy=0,tx=0,ty=0;
-  addEventListener('pointermove',function(e){tx=e.clientX;ty=e.clientY;cur.style.opacity=1;mx=e.clientX/innerWidth;my=e.clientY/innerHeight;idle=performance.now()},{passive:true});
-  document.addEventListener('pointerover',function(e){cur.classList.toggle('h',!!e.target.closest('a,button,.row'))});
-  (function f(){cx+=(tx-cx)*.18;cy+=(ty-cy)*.18;cur.style.transform='translate('+cx+'px,'+cy+'px)';requestAnimationFrame(f)})();
-  // warped grid floor: the well is the fulcrum point; it follows the pointer
-  var c=document.getElementById('grid'),g=c.getContext('2d'),W,H,dpr=Math.min(2,devicePixelRatio||1),mx=.5,my=.7,wx=0,wz=3.6,idle=-9999,vis=true;
-  function size(){var r=c.getBoundingClientRect();W=r.width;H=r.height;c.width=W*dpr;c.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0)}
-  size();addEventListener('resize',size);
-  new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(c);
-  var camH=.55,A=.62,S=.55;
-  function dip(x,z){var dx=x-wx,dz=(z-wz)*1.2;return A*Math.exp(-(dx*dx+dz*dz)/(2*S*S))}
-  function draw(t){
-    var f=Math.min(W*1.1,H*1.05),hy=H*.40,cxp=W/2;
-    var ax,az;
-    if(t-idle>2500){ax=Math.sin(t*.0006)*1.5;az=3.6+Math.sin(t*.0009)*.8}else{ax=(mx-.5)*4.2;az=Math.max(2.7,Math.min(6,6.2-my*3.6))}
-    wx+=(ax-wx)*.06;wz+=(az-wz)*.06;
-    g.clearRect(0,0,W,H);g.lineWidth=1;
-    function P(x,z){var y=hy+(camH+dip(x,z))*f/z;return [cxp+x*f/z,y]}
-    function col(z){var a=Math.max(0,1-(z-.5)/7.5);return 'rgba(8,48,40,'+(.07+.30*Math.pow(a,1.4)).toFixed(3)+')'}
-    var i,j,p,z,x;
-    for(j=0;j<30;j++){z=.55+j*.26;g.strokeStyle=col(z);g.beginPath();
-      for(i=-26;i<=26;i++){x=i*.2;p=P(x,z);i==-26?g.moveTo(p[0],p[1]):g.lineTo(p[0],p[1])}g.stroke()}
-    for(i=-22;i<=22;i++){x=i*.3;g.beginPath();
-      for(j=0;j<=64;j++){z=.55+j*.125;p=P(x,z);j==0?g.moveTo(p[0],p[1]):g.lineTo(p[0],p[1])}
-      var gr=g.createLinearGradient(0,hy,0,H);gr.addColorStop(0,'rgba(8,48,40,.05)');gr.addColorStop(1,'rgba(8,48,40,.32)');g.strokeStyle=gr;g.stroke()}
-    // the ball that sits in the well
-    var b=P(wx,wz),r=.11*f/wz,bob=Math.sin(t*.002)*r*.06;
-    var sh=g.createRadialGradient(b[0],b[1]+r*.2,0,b[0],b[1]+r*.2,r*2.4);sh.addColorStop(0,'rgba(0,166,122,.35)');sh.addColorStop(1,'rgba(0,166,122,0)');
-    g.fillStyle=sh;g.beginPath();g.ellipse(b[0],b[1]+r*.25,r*2.4,r*.9,0,0,6.283);g.fill();
-    var bg=g.createRadialGradient(b[0]-r*.35,b[1]-r*1.3+bob,r*.1,b[0],b[1]-r+bob,r);bg.addColorStop(0,'#c9fff0');bg.addColorStop(.45,'#21e6b0');bg.addColorStop(1,'#00a67a');
-    g.fillStyle=bg;g.beginPath();g.arc(b[0],b[1]-r+bob,r,0,6.283);g.fill();
-  }
-  (function loop(t){requestAnimationFrame(loop);if(vis&&!(reduce&&t>800))draw(t)})(0);
 })();
 </script>
 <script src="stellar-sdk.min.js"></script>
