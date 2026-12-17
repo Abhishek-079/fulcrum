@@ -80,7 +80,7 @@ h2{font-size:clamp(34px,5.2vw,62px);line-height:1;margin:16px 0 12px}
 .rc{border:3px solid var(--ink);border-radius:20px;padding:18px 20px;box-shadow:4px 4px 0 var(--ink);background:#fff}
 .rc.Pass{background:#e6ffb0}.rc.Fail{background:#ffd6d2}.rc.Pending{background:#ffe9b0}
 .rt{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.who{font:700 11px "Space Mono",monospace;text-transform:uppercase;letter-spacing:.05em;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:3px 10px}
+.rwho{font:700 11px "Space Mono",monospace;text-transform:uppercase;letter-spacing:.05em;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:3px 10px}
 .badge{font:800 20px "Bricolage Grotesque";border:3px solid var(--ink);border-radius:10px;padding:0 10px;background:var(--ink);color:var(--lime);transform:rotate(-4deg)}
 .rc.Fail .badge{color:#ff8f85}.rc.Pending .badge{color:#ffe08a}
 .rc h3{font-size:23px;line-height:1.05;margin:0 0 6px}.rc p{margin:0 0 12px;color:var(--mut);font-size:15px}
@@ -94,10 +94,13 @@ h2{font-size:clamp(34px,5.2vw,62px);line-height:1;margin:16px 0 12px}
 #act .go button{background:var(--lime)!important;color:var(--ink)!important;border-color:var(--ink)!important}
 #act .panel{background:#fff!important;border:3px solid var(--ink)!important;border-radius:22px!important;box-shadow:9px 9px 0 var(--ink)}
 #act input{background:var(--bg)!important;color:var(--ink)!important;border:2.5px solid var(--ink)!important;border-radius:10px!important}
-#act label,#act .who,#act .msg,#act .note{color:var(--mut)!important}
+#act label,#act .msg,#act .note,#act #me{color:var(--mut)!important}
 #act h2{font-size:clamp(34px,5.2vw,62px)}
 #act .lbl{margin-bottom:0}
-#act .who{margin-bottom:6px}
+#act label{font:700 12px "Space Mono",monospace!important;text-transform:uppercase;display:block;margin:14px 0 6px}
+#act .who{margin-bottom:6px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#act .who button.on{background:var(--violet)!important;color:#fff!important}
+#act h3{font-family:"Bricolage Grotesque",sans-serif}
 /* why */
 .why{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 .why div{border:3px solid var(--ink);border-radius:22px;padding:24px;box-shadow:var(--sh)}

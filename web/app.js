@@ -40,7 +40,7 @@ function row(kind, state, link) {
   const [title, text] = COPY[kind][state];
   const who = kind === 'job' ? 'Developer' : 'Creator';
   const badge = state === 'Pass' ? 'PASS' : state === 'Fail' ? 'FAIL' : 'WAIT';
-  return `<div class="rc ${state}"><div class="rt"><span class="who">${who}</span><span class="badge">${badge}</span></div><h3>${title}</h3><p>${text}</p><a href="${link}" target="_blank" rel="noopener">See it on Stellar</a></div>`;
+  return `<div class="rc ${state}"><div class="rt"><span class="rwho">${who}</span><span class="badge">${badge}</span></div><h3>${title}</h3><p>${text}</p><a href="${link}" target="_blank" rel="noopener">See it on Stellar</a></div>`;
 }
 
 async function load() {
