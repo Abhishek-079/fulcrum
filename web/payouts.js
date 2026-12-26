@@ -71,6 +71,7 @@
     if (/Account not found|status code 404/i.test(m)) return 'This wallet has no test XLM yet. Add some in your wallet app, then try again.';
     if (/trustline|#13\)/i.test(m)) return 'One of these wallets has not added USDC yet. Add USDC in the wallet app, then try again.';
     if (/#10\)|balance is not sufficient|insufficient/i.test(m) || /InsufficientFunds/i.test(m)) return 'There is not enough USDC in this wallet.';
+    if (/queue full|retry later|Too Many|status code (429|503)/i.test(m)) return 'Stellar testnet is busy. Please try again in a moment.';
     if (/Error\(Contract/.test(m)) return 'The contract refused this step. Open the payout again to see where it stands.';
     return m.length > 220 ? 'Something went wrong on the network. Please try again.' : m;
   };
@@ -78,7 +79,7 @@
   const STEP = { prepare: 'Getting things ready...', sign: 'Please approve in your wallet window.', send: 'Sending...' };
   const run = (call, out) => F.send(me, call, sign, (s) => say(out, STEP[s]));
   const press = (btn, out, fn) => { btn.onclick = async () => { btn.disabled = true; try { await fn(); } catch (e) { say(out, esc(plain(e)), 'err'); } btn.disabled = false; }; };
-  press($('connect'), 'm-new', connect);
+  press($('connect'), 'm-new', connect);  $('connect').disabled = false;
 
   // ---------- tabs ----------
   const tab = (t) => { document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === t)); $('p-new').hidden = t !== 'new'; $('p-open').hidden = t !== 'open'; };

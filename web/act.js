@@ -73,6 +73,7 @@
     if (REFUSED[n]) return REFUSED[n];
     if (/closed the modal|reject|declin|denied|cancel/i.test(m)) return 'No problem. The wallet window was closed, so nothing was sent. Press the button to try again.';
     if (/Account not found|status code 404/i.test(m)) return 'This wallet has no test XLM yet. Add some in your wallet app (on testnet), then try again.';
+    if (/queue full|retry later|Too Many|status code (429|503)/i.test(m)) return 'Stellar testnet is busy. Please try again in a moment.';
     if (/HostError|Budget/i.test(m)) return 'The contract could not run this. Check what you typed and try again.';
     if (/Failed to fetch|Network ?Error|timeout/i.test(m)) return 'Could not reach Stellar testnet. Please try again in a moment.';
     return m.length > 220 ? 'Something went wrong on the network. Please try again.' : m;
