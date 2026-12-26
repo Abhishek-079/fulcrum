@@ -27,7 +27,7 @@ fn setup_with_window<'a>(balance: i128, window: u32) -> Setup<'a> {
     let wallet = Address::generate(&env);
     let creator = Address::generate(&env);
     StellarAssetClient::new(&env, &token).mint(&wallet, &balance);
-    let id = env.register(FulcrumRule, (window,));
+    let id = env.register(FulcrumRule, (window, token.clone(), 1_i128));
     let client = FulcrumRuleClient::new(&env, &id);
     Setup { env, client, token, creator, wallet }
 }
@@ -168,7 +168,8 @@ fn call(env: &Env, f: soroban_sdk::Symbol, a: i128, b: i128, expected: i128) -> 
 fn job_setup<'a>() -> (Env, FulcrumRuleClient<'a>, Address) {
     let env = Env::default();
     env.mock_all_auths();
-    let id = env.register(FulcrumRule, (WALLET_RULE_LEDGERS,));
+    let usdc = env.register_stellar_asset_contract_v2(Address::generate(&env)).address();
+    let id = env.register(FulcrumRule, (WALLET_RULE_LEDGERS, usdc, 1_i128));
     let client = FulcrumRuleClient::new(&env, &id);
     let who = Address::generate(&env);
     (env, client, who)
@@ -250,7 +251,8 @@ fn create_job_limits_and_rules() {
 #[test]
 fn create_job_requires_the_clients_own_signature() {
     let env = Env::default(); // no mock_all_auths
-    let id = env.register(FulcrumRule, (WALLET_RULE_LEDGERS,));
+    let usdc = env.register_stellar_asset_contract_v2(Address::generate(&env)).address();
+    let id = env.register(FulcrumRule, (WALLET_RULE_LEDGERS, usdc, 1_i128));
     let c = FulcrumRuleClient::new(&env, &id);
     let client = Address::generate(&env);
     let dev = env.register(GoodDev, ());
