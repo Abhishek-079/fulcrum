@@ -35,12 +35,11 @@ const COPY = {
     Pending: ['Still checking', 'The second check has not been run yet.'],
   },
 };
-function row(kind, state, link) {
+function row(kind, state, link, idLabel, id) {
   if (state === 'NotFound' || state === 'Error') return '';
   const [title, text] = COPY[kind][state];
-  const who = kind === 'job' ? 'Developer' : 'Creator';
-  const badge = state === 'Pass' ? 'PASS' : state === 'Fail' ? 'FAIL' : 'WAIT';
-  return `<div class="rc ${state}"><div class="rt"><span class="rwho">${who}</span><span class="badge">${badge}</span></div><h3>${title}</h3><p>${text}</p><a href="${link}" target="_blank" rel="noopener">See it on Stellar</a></div>`;
+  const badge = state === 'Pending' ? 'Wait' : state;
+  return `<div class="rc ${state}"><span class="badge">${badge}</span><div><h3>${title}</h3><p>${text}</p></div><div class="id">${idLabel}<code>${id}</code></div><a href="${link}" target="_blank" rel="noopener">See it on Stellar</a></div>`;
 }
 
 async function load() {
@@ -53,19 +52,27 @@ async function load() {
     j, s: await readOutcome(cfg, 'job_outcome', [addr(cfg.client), nativeToScVal(j.id, { type: 'u64' })]).catch(() => 'Error'),
   })));
   const wallets = await Promise.all(cfg.wallets.map(async (w) => ({
-    w, s: await readOutcome(cfg, 'wallet_outcome', [addr(cfg.client), addr(w.address)]).catch(() => 'Error'),
+    w, s: await readOutcome(cfg, 'wallet_outcome', [addr(cfg.creator || cfg.client), addr(w.address)]).catch(() => 'Error'),
   })));
-  const jrows = jobs.map(({ s }) => row('job', s, `${EXPLORER}contract/${cfg.dev}`));
-  const wrows = wallets.map(({ w, s }) => row('wallet', s, `${EXPLORER}account/${w.address}`));
-  $('rows').innerHTML = [...jrows, ...wrows].join('');
+  const jrows = jobs.map(({ j, s }) => row('job', s, `${EXPLORER}contract/${cfg.dev}`, 'Developer job', '#' + j.id));
+  const wrows = wallets.map(({ w, s }) => row('wallet', s, `${EXPLORER}account/${w.address}`, 'Fan wallet', short(w.address)));
   const all = [...jobs, ...wallets].map((x) => x.s);
+  // If nothing could be read, say so instead of showing "0 passed, 0 failed".
+  if (all.length && all.every((s) => s === 'Error')) throw new Error('Stellar testnet did not answer');
+  $('rows').innerHTML = [...jrows, ...wrows].join('') || '<p class="empty">No results recorded yet.</p>';
   const n = (k) => all.filter((s) => s === k).length;
-  $('stats').innerHTML = [['Passed', n('Pass')], ['Failed', n('Fail')]]
-    .map(([l, v]) => `<div><b>${v}</b>${l}</div>`).join('');
+  $('stats').innerHTML = [['passed', n('Pass')], ['failed', n('Fail')]]
+    .map(([l, v]) => `<span>${v} ${l}</span>`).join('');
   $('status').textContent = 'Updated ' + new Date().toLocaleTimeString();
 }
 
-$('refresh').addEventListener('click', () => load().catch((e) => ($('status').textContent = 'Could not load: ' + e.message)));
-load().catch((e) => ($('status').textContent = 'Could not load: ' + e.message));
-setInterval(() => load().catch(() => {}), 20000);
-window.fulcrumReload = load;
+function failed(e) {
+  $('status').textContent = 'Could not load: ' + e.message;
+  // Keep results that are already on screen. Only replace the loading placeholder.
+  if (!$('rows').querySelector('.rc')) $('rows').innerHTML = '<p class="empty">Results could not be read right now. Press Refresh to try again.</p>';
+}
+
+$('refresh').addEventListener('click', () => load().catch(failed));
+load().catch(failed);
+setInterval(() => load().catch(failed), 20000);
+window.fulcrumReload = () => load().catch(failed);
