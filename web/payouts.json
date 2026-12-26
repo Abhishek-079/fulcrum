@@ -1,0 +1,32 @@
+{
+  "rpc": "https://soroban-testnet.stellar.org",
+  "explorer": "https://stellar.expert/explorer/testnet/",
+  "rule": "CAUWHGNGMQG7LDTAYI6FZWDGDXYVHW7Z2XOVZVEUFH6MSQHVPPZMFFEM",
+  "usdc": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+  "factory": "CDHBR6AFWLSLZGAQSXGYRBUEMZHV4AYHH7EAXVOU5VKOV3P5LSERR37D",
+  "escrowWasm": "7c3f7b2af92ad86092708b23babf80f9e1308d7f3ce18b703b9499192ecc934b",
+  "twFee": "GA6KH5VWPCHBOEF63X57SPX6T4H366YFFKKGCVDBTXT2N7JVL6PJCK7G",
+  "platform": "GCUGWN2UI2P27GMXQXYFBPZTLY7FO6BNBMX3CUSXOUB2ZDH64JX77AJZ",
+  "feeBps": {
+    "job": 1000,
+    "wallets": 1500
+  },
+  "escrows": [
+    {
+      "id": "CASAIK22P3B35KGQ4YQRU5GY5IHKBTIN3NVCP6WEW3X3M24D4S46CN4Z",
+      "label": "Developer job, passed and paid"
+    },
+    {
+      "id": "CDOM7PEFPZJNDZ45ANPC756ZE5BPGXBYIJOFU5GKSTULDSYG7R66VV33",
+      "label": "Developer job, failed and disputed"
+    },
+    {
+      "id": "CDADRYSW4NVTPHRBFZQIL7OUPX5IQZTK7MVUY4DF553TIZ5H7TPYLVEX",
+      "label": "Nothing delivered, client refunded"
+    },
+    {
+      "id": "CA6YQ6DODRY4COIKC7HLGSVTPQWQEVEI3BAVS75JKYHLEZOT4F3LRU2U",
+      "label": "Creator campaign, passed and paid"
+    }
+  ]
+}

@@ -16,7 +16,7 @@ Client account: `GD3APUQFJQPL73EAZFYHP7SX47SEYKC6Q3VPZ3LY3MML7PNWVTL4RMG6`
 
 ## Escrow (Trustless Work, earlier test)
 - 15 USDC released end to end: 13.46 payee, 1.50 platform fee, 0.04 escrow fee.
-- Not yet tested: refund of unspent funds, dispute flow.
+- Refund and dispute were tested later, see EVIDENCE.md.
 
 ## Reproduce
 cargo test (16 tests), stellar contract build, then deploy both wasm files and invoke create_job, check_contract, join, check_wallet.

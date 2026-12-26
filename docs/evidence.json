@@ -1,0 +1,208 @@
+{
+  "date": "2026-12-24",
+  "rule": "CAUWHGNGMQG7LDTAYI6FZWDGDXYVHW7Z2XOVZVEUFH6MSQHVPPZMFFEM",
+  "dev": "CAFBXAKDAAZZM5ZEQ6BIRIHFKD3UDBCDR6J72XU7AC3RKYUSOZ5BZQRK",
+  "accounts": {
+    "client": "GD2TNIPHLDNATPP7CNEV3XIF5VUBR7VWUWF2H6PPENXY36JQKPE6V466",
+    "developer": "GAOEFL6ID5EG55PTPZTJS7WYTX24EJ4F6QDELSDQ4QN2BG3Y4MAAVHNA",
+    "creator": "GBGU6HDJEXUJRHSYYDT74UV7UIM5ZRJS5QA5XDFV2UNNAHWTXVXS53XX",
+    "resolver": "GCBDNBZQLGXMAE5QGFEQEXJF222CHVICA742RMBCOPNFYNP4ER4AAYUC",
+    "fan1": "GDZ4S2KVYDGQZANEDUPWKH3RQL46Q6V3NTXOBOCNQSYFV4XNHFWLNII6",
+    "fan2": "GCSLG4YS4MHNLGR5FDPBTYHOX4QAEQHBJ34H2MS3ARTMRHEI446IW3SG",
+    "platform": "GCUGWN2UI2P27GMXQXYFBPZTLY7FO6BNBMX3CUSXOUB2ZDH64JX77AJZ"
+  },
+  "escrows": [
+    {
+      "id": "CASAIK22P3B35KGQ4YQRU5GY5IHKBTIN3NVCP6WEW3X3M24D4S46CN4Z",
+      "label": "Developer job, passed and paid"
+    },
+    {
+      "id": "CDOM7PEFPZJNDZ45ANPC756ZE5BPGXBYIJOFU5GKSTULDSYG7R66VV33",
+      "label": "Developer job, failed and disputed"
+    },
+    {
+      "id": "CDADRYSW4NVTPHRBFZQIL7OUPX5IQZTK7MVUY4DF553TIZ5H7TPYLVEX",
+      "label": "Nothing delivered, client refunded"
+    },
+    {
+      "id": "CA6YQ6DODRY4COIKC7HLGSVTPQWQEVEI3BAVS75JKYHLEZOT4F3LRU2U",
+      "label": "Creator campaign, passed and paid"
+    }
+  ],
+  "steps": [
+    {
+      "section": "Setup",
+      "what": "Sample developer contract deployed",
+      "hash": "d6d6898df6c11ead12f8a0ed18bcb2be25b2ae83c7ae4bf2e65c3fe158e58a34"
+    },
+    {
+      "section": "Setup",
+      "what": "Rule contract deployed",
+      "hash": "f2e8ad367b224560ee00329c6f0736b541e3f3903b9005f680cf99e393644894"
+    },
+    {
+      "section": "Contract check",
+      "what": "Client saves 5 test calls (job 1)",
+      "hash": "1f55a8fad54403a991fb927dbda091381ae2a8adc1ffa33cccbf3f79365dbf93"
+    },
+    {
+      "section": "Contract check",
+      "what": "Client saves 2 test calls, one the contract gets wrong (job 2)",
+      "hash": "dcb8610324c63141c948120aa4d3bfa067248efbca99e091b959466e27ba2e81"
+    },
+    {
+      "section": "Wallet rule",
+      "what": "Fan 1 joins the creator",
+      "hash": "c66f6b19d1a8f2e3e6355bcddd0d395302fec4b5594ca2cd7151f6d36394c165"
+    },
+    {
+      "section": "Wallet rule",
+      "what": "Fan 2 joins the creator",
+      "hash": "9d7d52fca4c988c3469fbce00276272b1629720cd94086c89f2f98cca28fc71b"
+    },
+    {
+      "section": "Refused",
+      "what": "A wallet joining twice"
+    },
+    {
+      "section": "Refused",
+      "what": "A wallet promising less than the minimum"
+    },
+    {
+      "section": "Refused",
+      "what": "Checking a wallet before the window ends"
+    },
+    {
+      "section": "Wallet rule",
+      "what": "Fan 2 sends 9 USDC away",
+      "hash": "0fcb3c1087a76a2adf6a41b4afa74a977320badd896d4d3b440f950dfd60d8b5"
+    },
+    {
+      "section": "Developer payout",
+      "what": "Escrow created",
+      "hash": "3888276fcace53a76ade45be222ca855c1cd7fe2722b768df8075968234f9f61"
+    },
+    {
+      "section": "Developer payout",
+      "what": "Client funds 20 USDC",
+      "hash": "750c11fb2a5ea0e78bbbaf5aec3391719e8bef2c2c70061be1537216f71d18d2"
+    },
+    {
+      "section": "Contract check",
+      "what": "Anyone runs the check on job 1: Pass (called by the developer)",
+      "hash": "146940904b393722582325a338b9d52f2c038ab79ba8305e558cb47cb2e2c587"
+    },
+    {
+      "section": "Refused",
+      "what": "Running a decided check again"
+    },
+    {
+      "section": "Developer payout",
+      "what": "Developer submits the result",
+      "hash": "12ad1dd747ca06b93be3b649e3ead95109d00d8ca0a6433109ca2dedf1c3451c"
+    },
+    {
+      "section": "Refused",
+      "what": "Developer releasing before approval"
+    },
+    {
+      "section": "Refused",
+      "what": "Developer approving their own work"
+    },
+    {
+      "section": "Developer payout",
+      "what": "Client approves after the Pass",
+      "hash": "fd99e6264a0825b7f6c50518d1faaa0a1956354b4cfb0eb179e42a1abc628677"
+    },
+    {
+      "section": "Developer payout",
+      "what": "Developer releases: 17.94 to them, 2.00 fee to Fulcrum, 0.06 to Trustless Work",
+      "hash": "dc6ad05a377ccbe0aa59ba6ef274742f88853a36b41c5a95d1257850ecee6ed4"
+    },
+    {
+      "section": "Disputed job",
+      "what": "Escrow created",
+      "hash": "c34d10ef2384e56c4e4b482ec7ccc532b45dac3b3436733eaeb216eff89ffd00"
+    },
+    {
+      "section": "Disputed job",
+      "what": "Client funds 10 USDC",
+      "hash": "bbbeec5a54370ae44e54fefe6149b8f41e42806a079638d7cd1db29f66843de1"
+    },
+    {
+      "section": "Contract check",
+      "what": "Anyone runs the check on job 2: Fail (called by the resolver)",
+      "hash": "305e74960537f6f9e30e555e1e059b4020ce37eac1b3f4f60970b37bd8af2ead"
+    },
+    {
+      "section": "Disputed job",
+      "what": "Client opens a dispute",
+      "hash": "e2c8f9bbdde2e3e45e57611130305b997bea0dec433fc38bb6fd8b44f5704756"
+    },
+    {
+      "section": "Disputed job",
+      "what": "Resolver splits 10 USDC: 8 to the client, 2 to the developer, before fees",
+      "hash": "0232c303dd189441e839f2c040d0248605fa4da04b9ca2cbae25acf6bffa85ff"
+    },
+    {
+      "section": "Refund",
+      "what": "Escrow created",
+      "hash": "28206c326e304220e89b4fb559038618c4e007f78685461d9961a92bc2632f1d"
+    },
+    {
+      "section": "Refund",
+      "what": "Client funds 10 USDC",
+      "hash": "0d0326594a3eb4a8b0e30e768ee6352b36da3ef4ba61aac8b9c2335729195762"
+    },
+    {
+      "section": "Refund",
+      "what": "Client opens a dispute",
+      "hash": "9538df967a6cf41f4869442a9a53e9a82c577674ab07e9e8007166df4d89ef75"
+    },
+    {
+      "section": "Refund",
+      "what": "Resolver returns the unspent money to the client: 8.97 back, 1.00 and 0.03 kept as fees",
+      "hash": "f186b1595fd8ef622fb54f8d80698b43bf1761f12d8165a0cbe62b63f89bf091"
+    },
+    {
+      "section": "Creator payout",
+      "what": "Escrow created",
+      "hash": "637ebd2935934d96ac032f5a2d574742316fc826926e4f7d67a5d798b4ba100b"
+    },
+    {
+      "section": "Creator payout",
+      "what": "Client funds 25 USDC",
+      "hash": "c9cf1b02c3785096d9a38ccb16e3648db1d5cfa40cd13e5ebd234bdbf51b7882"
+    },
+    {
+      "section": "Wallet rule",
+      "what": "Anyone checks fan 1 again: Pass, balance kept",
+      "hash": "6c06eb1c9b26a95aa99eb0093108106da9f59077e81a40ed7fbae39cfeeae6db"
+    },
+    {
+      "section": "Wallet rule",
+      "what": "Anyone checks fan 2 again: Fail, balance moved",
+      "hash": "6d62bc7f5e8ce7f9b16aac2fe5b68eca5532ecadbb6568c1a16cf82e2f9448af"
+    },
+    {
+      "section": "Creator payout",
+      "what": "Creator submits the wallets",
+      "hash": "a5ab98ad756024f66d0d30d5789140ce332e01d92c6c305d9a2acc817db2fe8a"
+    },
+    {
+      "section": "Creator payout",
+      "what": "Client approves after the Pass",
+      "hash": "6c02e3a0a7e423b6d7afb768a3872ed97fcb794d0bafb8ff83882137e544839e"
+    },
+    {
+      "section": "Creator payout",
+      "what": "Creator releases: 16.94 to them, 3.00 fee to Fulcrum, 0.06 to Trustless Work",
+      "hash": "89df96ef3b4ce1aa9e01a71081dbef6de4ec8e44932d308f0f2611b3b8d6884f"
+    },
+    {
+      "section": "Creator payout",
+      "what": "Resolver returns the unspent 5 USDC to the client, less 15.3% fees",
+      "hash": "fc6ea363179c39a4021567405878f46b184985b7a548769e06125c81117b42f0"
+    }
+  ]
+}

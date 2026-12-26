@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payouts | Fulcrum</title>
+<meta name="description" content="Every Fulcrum payout, read live from Stellar testnet. Create one, approve it or release it from your own wallet.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2314110F'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23C8FF3D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--ink:#14110F;--mut:#5C5853;--line:#E4E2DE;--soft:#F5F4F1;--bg:#fff;--lime:#C8FF3D;
+--pass:#0A7A43;--pass-bg:#DDF7E6;--fail:#C4241E;--fail-bg:#FFE4E1;--wait:#8A5A00;--wait-bg:#FFF0CC;
+--sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.w{max-width:1200px;margin:0 auto;padding-inline:max(24px,env(safe-area-inset-left))}
+h1,h2,h3,p{margin:0}
+h1,h2{font-weight:600;letter-spacing:-.045em;text-wrap:balance}
+h1{font-size:clamp(46px,6.3vw,84px);line-height:.98}
+h2{font-size:clamp(34px,4.4vw,56px);line-height:1.04}
+h3{font-size:21px;line-height:1.25;font-weight:600;letter-spacing:-.02em}
+.lead{color:var(--mut);font-size:19px;max-width:54ch;margin-top:16px;text-wrap:pretty}
+section{padding-block:clamp(72px,10vw,136px)}
+
+.btn,button{font:500 16px/1.2 var(--sans);color:var(--ink);background:var(--soft);border:0;border-radius:12px;min-height:46px;padding:12px 20px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:background-color .15s,color .15s,opacity .15s}
+.btn:hover,button:hover{background:#E9E7E2}
+.btn.main,button.main{background:var(--ink);color:#fff}
+.btn.main:hover,button.main:hover{background:#37322D}
+.btn.ghost{background:rgba(20,17,15,.08)}.btn.ghost:hover{background:rgba(20,17,15,.15)}
+button:disabled{opacity:.5;cursor:progress}
+
+/* two-way switch, used in the hero and in the steps */
+.seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:4px}
+.seg button{background:transparent;min-height:40px;padding:8px 16px;border-radius:9px;font-size:15px;color:var(--mut)}
+.seg button:hover{color:var(--ink);background:transparent}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(20,17,15,.16)}
+
+/* header */
+.top{position:sticky;top:0;z-index:5;background:#fff}
+.top .w{display:flex;align-items:center;gap:28px;height:72px}
+.wm{font:800 28px/1 "Bricolage Grotesque",var(--sans);letter-spacing:-.05em;text-decoration:none;display:flex;align-items:center;gap:9px;margin-right:auto}
+.wm i{width:20px;height:20px;border-radius:50%;background:var(--lime);border:2.5px solid var(--ink)}
+.top nav{display:flex;gap:24px;font-size:15px;font-weight:500}
+.top nav a{text-decoration:none;padding-block:10px}.top nav a:hover{text-decoration:underline}
+.net{font-size:14px}
+.top .btn{min-height:42px;padding:10px 16px;font-size:15px}
+
+/* live */
+.board{margin-top:44px;border-top:1px solid var(--ink)}
+.bar{display:flex;align-items:center;gap:8px 28px;flex-wrap:wrap;padding-block:14px;font-size:15px;color:var(--mut)}
+.bar #stats{display:flex;gap:22px;color:var(--ink);font-weight:500}
+.bar #status{margin-left:auto}
+.bar button{min-height:40px;padding:8px 14px;font-size:15px}
+.rc{display:grid;grid-template-columns:84px minmax(0,1.5fr) minmax(0,.9fr) auto;gap:6px 24px;align-items:center;padding-block:22px;border-top:1px solid var(--line)}
+.badge{font-weight:600;font-size:15px;line-height:1;border-radius:8px;padding:9px 0;text-align:center;width:68px;background:var(--wait-bg);color:var(--wait)}
+.rc.Pass .badge{background:var(--pass-bg);color:var(--pass)}.rc.Fail .badge{background:var(--fail-bg);color:var(--fail)}
+.rc h3{font-size:19px}.rc p{color:var(--mut);font-size:15px;margin-top:3px;text-wrap:pretty}
+.rc .id{font-size:15px;color:var(--mut)}.rc .id code{display:block;font:400 14px var(--mono);color:var(--ink)}
+.rc a{font-size:15px;font-weight:500;padding-block:10px}
+.empty{padding:36px 0;border-top:1px solid var(--line);color:var(--mut)}
+.sk{height:92px;border-top:1px solid var(--line);display:flex;align-items:center;gap:40px}
+.sk::before,.sk::after{content:"";height:32px;border-radius:8px;background:var(--soft);width:68px}.sk::after{width:min(46%,420px);height:20px}
+
+/* try it (markup comes from act.js) */
+.try{background:var(--soft)}
+.app{margin-top:44px;background:#fff;border-radius:28px;box-shadow:0 1px 2px rgba(20,17,15,.05),0 24px 60px -24px rgba(20,17,15,.18);overflow:hidden}
+.acct{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 24px;border-bottom:1px solid var(--line)}
+.acct #me{font-size:15px;color:var(--mut);display:flex;align-items:center;gap:10px}
+.acct #me::before{content:"";width:9px;height:9px;border-radius:50%;background:#C9C5BF;flex:none}
+.acct.on #me{color:var(--ink)}.acct.on #me::before{background:#17A35B}
+.app-b{display:grid;grid-template-columns:270px minmax(0,1fr)}
+.tabs{display:flex;flex-direction:column;gap:4px;padding:20px 16px;border-right:1px solid var(--line)}
+.tabs button{background:transparent;justify-content:flex-start;text-align:left;color:var(--mut);padding:12px 14px}
+.tabs button:hover{background:var(--soft);color:var(--ink)}
+.tabs button.on{background:var(--lime);color:var(--ink)}
+.panel{padding:32px clamp(20px,4vw,48px) 40px;max-width:720px}
+.panel h3{font-size:27px;letter-spacing:-.03em}
+.note{color:var(--mut);font-size:16px;margin-top:8px;text-wrap:pretty}
+.panel label,.panel .q{display:block;font-weight:500;font-size:15px;margin:24px 0 8px}
+.panel input{width:100%;height:48px;border:1px solid #CFCBC5;border-radius:12px;background:#fff;color:var(--ink);padding:0 14px;font:400 16px var(--sans);text-overflow:ellipsis}
+.panel input.key,.panel .c input{font-family:var(--mono);font-size:16px}
+.panel input::placeholder{color:#837D76}
+.panel input:hover{border-color:#9B958D}.panel input:focus{outline:2px solid var(--ink);outline-offset:-1px;border-color:transparent}
+.unit{position:relative;max-width:220px}.unit span{position:absolute;right:14px;top:12px;color:var(--mut);font-size:16px}.unit input{padding-right:70px}
+.panel #k-id,.panel #c-id{max-width:220px}
+.c{display:grid;grid-template-columns:1fr 1.3fr 100px;gap:8px;margin-bottom:8px}
+.c.hd{font-size:14px;color:var(--mut);margin-bottom:6px}
+.go{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.msg{font-size:16px;overflow-wrap:anywhere;white-space:pre-wrap}
+.msg:not(:empty){margin-top:18px;padding:14px 16px;border-radius:12px;background:var(--soft)}
+.msg.ok{background:var(--pass-bg);color:#07522E}.msg.err{background:var(--fail-bg);color:#8C1712}
+
+/* close */
+footer{border-top:1px solid rgba(20,17,15,.22);padding-block:22px;font-size:15px;display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap}
+footer .links{display:flex;gap:20px}
+
+@media (max-width:940px){
+ .top nav{display:none}
+ .app-b{grid-template-columns:minmax(0,1fr)}
+ .tabs{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px}.tabs button{flex:none}
+ .rc{grid-template-columns:84px minmax(0,1fr) auto}.rc .id{grid-column:2;grid-row:2}.rc a{grid-column:3;grid-row:1}
+}
+@media (max-width:600px){
+ .w{padding-inline:18px}
+ .top .w{gap:14px;height:64px}
+ .bar #status{margin-left:0;flex-basis:100%;order:3}.bar #refresh{margin-left:auto}
+ .rc{grid-template-columns:minmax(0,1fr) auto}.rc>div{grid-column:1/-1}.rc .badge{grid-row:1}.rc a{grid-column:2;grid-row:1}.rc .id{grid-column:1/-1;grid-row:auto;display:flex;gap:10px;align-items:baseline}
+ .acct{padding:14px 16px}.app{border-radius:22px;margin-inline:-4px}
+ .tabs{padding:8px}.tabs button{padding:10px 12px;font-size:15px}
+ .c{grid-template-columns:1fr 1fr 64px}
+ .go button{flex:1}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+
+/* payouts page */
+.intro{background:var(--lime)}.intro .w{padding-block:clamp(40px,6vw,80px)}
+.intro h1{font-size:clamp(42px,5.4vw,72px)}.intro .lead{color:var(--ink)}
+.sums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:36px 0 0}
+.sums dt{font-size:15px;color:var(--mut)}.sums dd{margin:4px 0 0;font-size:clamp(24px,2.6vw,34px);font-weight:600;letter-spacing:-.03em;line-height:1.15}
+.board .rc{grid-template-columns:104px minmax(0,1.5fr) minmax(0,.9fr) auto}
+.badge{width:auto;padding-inline:10px}
+.rc.good .badge{background:var(--pass-bg);color:var(--pass)}.rc.bad .badge{background:var(--fail-bg);color:var(--fail)}
+.kinds{display:flex;gap:8px;flex-wrap:wrap}.kinds button.on{background:var(--ink);color:#fff}
+.panel textarea{width:100%;min-height:110px;border:1px solid #CFCBC5;border-radius:12px;padding:12px 14px;font:400 16px/1.5 var(--mono);color:var(--ink);resize:vertical}
+#w-hint{margin:0;padding:12px 24px;border-bottom:1px solid var(--line)}
+.panel label+.hint,.hint{font-size:15px;color:var(--mut);margin-top:6px}
+.facts{margin:24px 0 0;display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 20px;font-size:16px}
+.facts dt{color:var(--mut)}.facts dd{margin:0;overflow-wrap:anywhere}.facts code{font:400 15px var(--mono)}
+.next{margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
+.next h4{margin:0;font-size:19px;letter-spacing:-.02em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:940px){.board .rc{grid-template-columns:104px minmax(0,1fr) auto}.sums{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.board .rc{grid-template-columns:minmax(0,1fr) auto}.board .rc .badge{justify-self:start}.facts{grid-template-columns:1fr;gap:2px}.facts dd{margin-bottom:12px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="w">
+  <a class="wm" href="index.html"><i></i>fulcrum</a>
+  <nav aria-label="Main"><a href="index.html#how">How it works</a><a href="index.html#live">Live results</a><a href="payouts.html" aria-current="page">Payouts</a></nav>
+  <span class="net">Stellar testnet</span>
+  <a class="btn main" href="#use">New payout</a>
+</div></header>
+<main>
+<div class="intro"><div class="w"><h1>Payouts</h1><p class="lead">The money waits in a Trustless Work escrow. A contract checks the result, the client approves, and the person who did the work releases the payment.</p></div></div>
+
+<section><div class="w">
+  <h2>Paid, disputed and refunded</h2>
+  <p class="lead">Each line is a real escrow on Stellar testnet, read just now.</p>
+  <dl class="sums" id="sums"></dl>
+  <div class="board">
+    <div class="bar"><span id="status" role="status">Loading...</span><button id="refresh">Refresh</button></div>
+    <div id="rows"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+  </div>
+</div></section>
+
+<section id="use" class="try"><div class="w">
+  <h2>Use a payout</h2>
+  <p class="lead">Test money only. You sign every step in your own wallet, and Fulcrum never holds your keys or your funds.</p>
+  <div class="app">
+    <div class="acct" id="acct"><span id="me">No wallet connected</span><button class="main" id="connect">Connect wallet</button></div>
+    <p class="hint" id="w-hint">Using Freighter? It is now called Varial, so pick Varial in the list.</p>
+    <div class="app-b">
+      <div class="tabs"><button data-t="new" class="on">Create a payout</button><button data-t="open">Open a payout</button></div>
+      <div class="panel" id="p-new">
+        <h3>Create a payout</h3>
+        <p class="note">For the client, who is paying. You create the escrow first, then put the money in.</p>
+        <p class="q">What are you paying for?</p>
+        <div class="kinds"><button id="kind-job" class="on" aria-pressed="true">Developer job (10% fee)</button><button id="kind-wallets" aria-pressed="false">Creator campaign (15% fee)</button></div>
+        <label for="n-title">Title</label><input id="n-title" maxlength="80" placeholder="Calculator contract">
+        <div id="f-job"><label for="n-job">Code test number</label><input id="n-job" inputmode="numeric" placeholder="10"><p class="hint">Save the test first, under <a href="index.html#try">Set up a code test</a>, from this same wallet.</p></div>
+        <div id="f-wallets" hidden><label for="n-need">Verified wallets needed</label><input id="n-need" inputmode="numeric" placeholder="1"><p class="hint">How many fan wallets must Pass before you pay.</p></div>
+        <label for="n-amount">Amount to lock</label><div class="unit"><input id="n-amount" inputmode="decimal" placeholder="20"><span>USDC</span></div><p class="hint" id="n-split"></p>
+        <label for="n-payee">Wallet of the person being paid</label><input class="key" id="n-payee" placeholder="Starts with G">
+        <label for="n-resolver">Dispute resolver's wallet</label><input class="key" id="n-resolver" placeholder="Starts with G"><p class="hint">Someone you both trust. If you disagree, this wallet alone decides how the money is split.</p>
+        <div class="go"><button class="main" id="do-create">Create payout</button></div><div class="msg" id="m-new" role="status"></div>
+      </div>
+      <div class="panel" id="p-open" hidden>
+        <h3>Open a payout</h3>
+        <label for="o-id">Escrow address</label><input class="key" id="o-id" placeholder="Starts with C">
+        <div class="go"><button id="do-open">Open</button></div><div class="msg" id="m-open" role="status"></div>
+        <div id="detail"></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+</main>
+<div class="w"><footer><span>Fulcrum runs on testnet only.</span><span class="links"><a href="https://github.com/Abhishek-079/fulcrum/blob/main/docs/TRUST_MODEL.md">Trust model</a><a href="https://github.com/Abhishek-079/fulcrum/blob/main/docs/EVIDENCE.md">Test evidence</a></span></footer></div>
+<script src="stellar-sdk.min.js"></script>
+<script src="wallet-kit.js"></script>
+<script src="escrow-core.js"></script>
+<script src="payouts.js"></script>
+</body>
+</html>

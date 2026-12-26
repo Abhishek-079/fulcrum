@@ -14,11 +14,12 @@ Role names are from the Trustless Work docs. Who holds each role in a Fulcrum jo
 
 Every signature happens in the user's own wallet (Stellar Wallets Kit). Fulcrum holds no keys.
 
-## Week 1 checks (to confirm against a real escrow)
-1. Can the payee be Release Signer, Receiver and Service Provider at once?
-2. Does the platform fee apply as expected on release?
-3. How is unspent money returned to the client?
-4. Can a dispute resolver be set per escrow?
+## Checks, confirmed on testnet (links in EVIDENCE.md)
+1. Can the payee be Release Signer, Receiver and Service Provider at once? Yes.
+2. Does the platform fee apply on release? Yes. Trustless Work also takes 0.3%.
+3. How is unspent money returned? The dispute resolver sends it back, either by settling a dispute or, after a payout,
+   with "withdraw remaining funds". The same fees are taken from it.
+4. Can a dispute resolver be set per escrow? Yes.
 
 ## Testnet accounts needed
 platform, client, payee, resolver, test-wallet (5 accounts, funded from friendbot).
