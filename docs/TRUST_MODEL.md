@@ -4,9 +4,83 @@ Testnet only. Covers who can do what, what could go wrong, who holds which key, 
 Statements about the escrow come from reading Trustless Work's published contract source.
 Statements about the rule contract come from `contracts/rule` and its tests.
 
+Fulcrum has two products with different trust. Read the part you use.
+
+# Part A: brand campaigns
+
+Statements here come from `contracts/campaign`, its tests, and `scripts/check-views.cjs`.
+
 ## In one minute
 
-- **The rule contract decides pass or fail.** It reads the chain itself. No person, server or oracle reports a result.
+- **The campaign contract holds the budget.** It is Fulcrum's own contract, not Trustless Work's, because one budget has to
+  pay many creators who are not known in advance. It has no admin, no upgrade and no withdraw function.
+- **The view checker decides who reached the target.** View counts live on YouTube, so no contract can read them. One
+  Fulcrum key reports them. **This is a trusted middleman.** Developer jobs do not have one.
+- **The brand can say no only during the review time.** After that, silence means yes and the brand cannot block payment.
+- **Nobody approves the payment.** The confirmation pays the creator in the same transaction.
+
+## Who can do what
+
+| Who | Can | Cannot |
+|---|---|---|
+| Brand | Post a campaign, turn an entry down during review with a public reason, take back what was not paid | Change any term, turn an entry down after review, close while a creator holds a spot (until the end date and grace time pass) |
+| Creator | Enter with one video per campaign, take the entry back | Enter for another wallet, be paid twice, be paid for a video that was already paid |
+| View checker | Trigger the fixed reward for an entry that passed review | Change an amount, pay a wallet that did not enter, pay during review, pay after the grace time, move the rest of the budget |
+| Fulcrum (fee wallet) | Receive 15% on top of each reward paid | Anything else |
+| Anyone | Read every campaign, entry, reason and payment | Trigger a payment |
+
+**What you must trust:** that Fulcrum's checker runs, reads YouTube honestly and keeps its key safe. Also YouTube's own
+count, the Stellar network, the USDC issuer and the campaign contract, which has not been audited.
+
+**How to check on Fulcrum:** every confirmation names the video on-chain, so anyone can open it and compare the views with
+the target. The count itself is not stored, because YouTube's API policy does not let apps keep these numbers for more than 30 days.
+
+## What the checker looks for
+
+The video must be public, carry the creator's campaign code in its description, be published after the campaign was
+posted, show its view count, and have reached the target. The code holds the campaign number and the last 12 characters of the
+creator's wallet. Only the video's owner can edit its description, so nobody can be paid for someone else's video.
+
+## Threats
+
+| Threat | What stops it | What is left over |
+|---|---|---|
+| Checker lies or its key is stolen | It can only pay entered creators, after review, at the fixed reward | **Open.** It could pay an entered creator who missed the target. The brand's review is the only other guard |
+| Checker stops running | Unpaid money goes back to the brand, never to Fulcrum | **Open.** A creator who reached the target would go unpaid if it stays down past the grace time |
+| Creator buys fake views | YouTube removes some fake views. Rewards are fixed, so extra views earn nothing | **Open.** This is the biggest risk for brands. Views could still be fake when the target is confirmed |
+| Creator enters somebody else's video | The code in the description | None known |
+| Creator uses an old popular video | It must be newer than the campaign | None known |
+| Off-brief video | The brand turns it down during review | If the brand does not look in time, the video counts as accepted |
+| Brand turns down good work to avoid paying | Only possible during review, with a public reason. The creator can keep the video unlisted until then | The creator's time |
+| Brand takes the budget back early | Refused while any creator holds a spot | A brand can close while nobody has entered, so enter before going public |
+| Someone fills every spot with junk | The brand can turn each one down and free the spot | **Open.** Costs the brand time. Missed ones hold a spot until the end |
+| Creator deletes the video after being paid | Nothing | **Open.** Payment is final |
+| Bug in the campaign contract | 14 automated tests and a testnet run | **No independent audit** |
+| YouTube blocks the API key | Nothing | **Open.** YouTube's policy bans services that "trade video views for a fee". Fulcrum pays for promotion work, not for viewing, but YouTube's view of this has not been asked for. Settle it before mainnet |
+
+## When something goes wrong
+
+| What goes wrong | What happens to the money | What to do |
+|---|---|---|
+| Target missed | Stays locked until the end date and grace time pass | The brand closes the campaign and gets everything unpaid back, with no fee taken |
+| Creator's wallet cannot receive USDC | That payment fails, others go on | Add USDC to the wallet. The checker tries again on its next run |
+| Checker's key is lost | Unpaid money returns to brands after the grace time | Fulcrum deploys a new contract with a new key. The key cannot be swapped in the old one |
+| Checker's key is stolen | Only entered creators can receive money | Brands turn unknown entries down. Fulcrum moves new campaigns to a new contract |
+| Fulcrum shuts down | Same as a lost key | Brands call `close` with any Stellar tool |
+
+There is no dispute process for campaigns. The rules above are all there is.
+
+## Testnet settings
+
+Review time is 10 minutes and grace time is 1 day, so the flow can be tried quickly. For real use, plan 2 days and 7 days.
+The checker's key is a repository secret in GitHub Actions, so anyone who can change the repository's workflows could use it.
+Before mainnet, move it to a key service or split it between several signers.
+
+# Part B: developer jobs and the fan wallet rule
+
+## In one minute
+
+- **The rule contract decides pass or fail.** It reads the chain itself. No person, server or oracle reports a result. (Brand campaigns are different, see Part A.)
 - **The escrow holds the money.** It is Trustless Work's contract, not ours. Fulcrum never holds funds or keys.
 - **The client approves, the payee releases.** Neither can do the other's step.
 - **The two contracts are not wired together.** The escrow does not read the rule contract. The Fulcrum page only
@@ -88,6 +162,7 @@ policy is that **Fulcrum sends its fee back by hand on a refund**. That step dep
 
 ## 5. Before mainnet
 
-1. An independent audit of the rule contract.
+1. An independent audit of the campaign contract and the rule contract.
 2. Close the open threats above, starting with one balance passing for many wallets.
-3. A CA's and a lawyer's opinion on the India rules.
+3. YouTube's position on paying creators by view target, and a safer home for the checker's key.
+4. A CA's and a lawyer's opinion on the India rules.

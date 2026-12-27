@@ -1,5 +1,42 @@
 # Evidence of completion (Stellar testnet)
 
+## Brand campaigns (added 26 December 2026)
+
+**YouTube's answers were simulated in this run.** The contract, the money and every transaction are real testnet activity, but the
+view counts were made up by the test script. No real video has been checked yet.
+
+- Contract used for this run: [`CDP7DPZYAIQGO5PBQDLLIOG565Q5PEKCFI524OWBZSIBN3EM6B5ZGCYW`](https://stellar.expert/explorer/testnet/contract/CDP7DPZYAIQGO5PBQDLLIOG565Q5PEKCFI524OWBZSIBN3EM6B5ZGCYW) (review 20 seconds, grace 45 seconds)
+- Contract the website uses: [`CDQ2556EQJVM2N37OKVXJMY2I43CDHTK4DKGHTUCUATS3VDIUGFCAIEW`](https://stellar.expert/explorer/testnet/contract/CDQ2556EQJVM2N37OKVXJMY2I43CDHTK4DKGHTUCUATS3VDIUGFCAIEW) (review 10 minutes, grace 1 day)
+
+| Step | Transaction |
+|---|---|
+| Campaign contract deployed | [Open](https://stellar.expert/explorer/testnet/tx/46673a5829e9d73ad7e470ac035b658b7766538908bd72148f5d78242a562372) |
+| Brand posts a campaign: 2 creators, 10 USDC each at 10,000 views. 23 USDC locked | [Open](https://stellar.expert/explorer/testnet/tx/d01385e22b9d2f16060757150bb00cac3c15f9f56f5425a1f4536a83f4b5e863) |
+| Brand posts a second campaign that will miss its target. 11.50 USDC locked | [Open](https://stellar.expert/explorer/testnet/tx/8dd8499f462025f9aef9976ad11eb66d3630b36aeaf2e20ac3fdf6a43de746a9) |
+| Creator Ann enters with her video | [Open](https://stellar.expert/explorer/testnet/tx/5c45bcef8d08d945725ffe46ba71a2386833ab7ccbe55e274505a1e26c4ec60f) |
+| Creator Ben enters the second campaign | [Open](https://stellar.expert/explorer/testnet/tx/ee2c476ea02d5b0d3d6394a8c9d057fcb345b2603e4499b407acc18ec355fa2c) |
+| Creator Ben enters the first campaign with an off-brief video | [Open](https://stellar.expert/explorer/testnet/tx/e179889dd19133f1d0207803e5af06a60af1c5607dc874bf59202dcc036b0c30) |
+| Brand turns Ben's video down during the review time, with a reason | [Open](https://stellar.expert/explorer/testnet/tx/e02a2e15b4158aaabd18050839a9ed0333a2f600ce2521c48d808cbd1db1ee2b) |
+| View checker confirms Ann's video (simulated 10,250 views). 10 USDC to Ann, 1.50 to Fulcrum | [Open](https://stellar.expert/explorer/testnet/tx/b2f2577bd7d44b27ee7e9c4d0b120214dc2078112fdd082e5876e5159795f943) |
+| Brand closes the first campaign: 11.50 USDC for the unused spot comes back, no fee | [Open](https://stellar.expert/explorer/testnet/tx/cc2d4a261c97f9e0b8b241f2e1c2585ef0317909ab399d2fbf44c0fa1dab297f) |
+| Brand closes the campaign that missed its target: all 11.50 USDC comes back | [Open](https://stellar.expert/explorer/testnet/tx/bfb8a9ca218d82d8685f188ded0e8bce17a4ded939836d3d4e177f03bc9d7aa3) |
+
+Refused in the same run, as they should be:
+
+- A creator entering twice.
+- A brand taking the budget back while creators hold spots.
+- The view checker paying before the review time is over.
+- A brand rejecting after the review time.
+- The view checker paying after the grace time.
+
+The campaign screens were also clicked through on testnet (post, enter, turn down, take back, close) with a test signer in
+place of a wallet app. Reproduce the run with `node scripts/e2e-campaign.cjs`, about 2 minutes. All steps are in
+[evidence-campaign.json](evidence-campaign.json).
+
+---
+
+The rest of this page covers the rule contract and developer payouts.
+
 Full run on 24 December 2026 with new test accounts and test USDC. Every link opens the transaction on a public
 explorer. Reproduce it with the commands at the end.
 
@@ -12,7 +49,7 @@ fixed when the contract is deployed. For real use it is 120,960 ledgers. The 7-d
 
 ## Deliverable 1: rule contract
 
-34 automated tests pass (`cargo test`), including pass, fail, repeated call and wrong caller for both rules.
+34 automated tests of the rule contract pass (`cargo test -p fulcrum-rule`), including pass, fail, repeated call and wrong caller for both rules.
 
 ### Wallet rule
 
@@ -35,7 +72,7 @@ fixed when the contract is deployed. For real use it is 120,960 ledgers. The 7-d
 
 ## Deliverable 2: payout flow on Trustless Work
 
-All four escrows were created through Trustless Work's own testnet contract. Fulcrum has no custom escrow.
+All four escrows were created through Trustless Work's own testnet contract. This flow has no custom escrow. Brand campaigns, added later, hold their budget in Fulcrum's own campaign contract.
 
 ### Developer job, passed and paid (10% fee)
 Escrow [`CASAIK22P3B35KGQ4YQRU5GY5IHKBTIN3NVCP6WEW3X3M24D4S46CN4Z`](https://stellar.expert/explorer/testnet/contract/CASAIK22P3B35KGQ4YQRU5GY5IHKBTIN3NVCP6WEW3X3M24D4S46CN4Z)

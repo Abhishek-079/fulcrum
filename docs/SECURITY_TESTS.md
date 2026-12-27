@@ -1,4 +1,24 @@
-# Fulcrum rule contract: security test report
+# Security tests
+
+## Campaign contract
+
+Tests: `contracts/campaign/src/test.rs` (14) and `scripts/check-views.test.cjs` (10, the view checker's rules). All pass.
+
+| Attack | Result |
+|---|---|
+| Brand takes the budget back while a creator holds a spot | Refused until the end date and grace time pass |
+| Brand turns an entry down after the review time | Refused |
+| Anyone but the view checker confirms a target | Refused |
+| View checker pays during review, after the grace time, twice, or for a different video | Refused |
+| Same video paid twice, in one campaign or across two | Refused |
+| Someone enters, leaves, rejects or closes for another wallet | Refused |
+| One campaign spends another campaign's money | Not possible, each budget is counted on its own |
+
+Still open: a dishonest or offline view checker, fake views, and junk entries filling spots. See Part A of [TRUST_MODEL.md](TRUST_MODEL.md).
+
+---
+
+# Rule contract: security test report
 
 Contract: `contracts/rule` (wallet rule + contract check), testnet build.
 Tests: `contracts/rule/src/security_test.rs`. Run with `cargo test`.

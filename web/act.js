@@ -10,8 +10,10 @@
 
   const sec = $('act');
   if (!sec) return;
-  sec.innerHTML = `<h2>Try it in a minute.</h2>
-  <p class="lead">This runs on a test network with play money, so nothing real is at risk. Connect a wallet, pick what you want to do, and press the button.</p>
+  // Fan wallet screens only show on their own page (wallet-rule.html).
+  const WALLET_RULE = document.body.hasAttribute('data-wallet-rule');
+  sec.innerHTML = `<h2>${WALLET_RULE ? 'Try it in a minute.' : 'Test a developer\'s code.'}</h2>
+  <p class="lead">This runs on a test network with play money, so nothing real is at risk. Connect a wallet, pick what you want to do, and press the button.${WALLET_RULE ? '' : ' Creator or brand? Go to <a href="campaigns.html">brand campaigns</a>.'}</p>
   <div class="app">
     <div class="acct" id="acct"><span id="me">No wallet connected</span><button id="connect" class="main">Connect wallet</button></div>
     <p class="hint" id="w-hint">Using Freighter? It is now called Varial, so pick Varial in the list.</p>
@@ -38,7 +40,7 @@
       <div class="panel" id="p-check" hidden>
         <h3>Check a result</h3>
         <p class="note">Anyone can press this. The contract does the check and records Pass or Fail for everyone to see.</p>
-        <div class="q">What do you want to check?</div><div class="seg"><button id="c-kind-job" aria-pressed="true">A developer's code</button><button id="c-kind-wallet" aria-pressed="false">A wallet</button></div>
+        <div id="kind-row"><div class="q">What do you want to check?</div><div class="seg"><button id="c-kind-job" aria-pressed="true">A developer's code</button><button id="c-kind-wallet" aria-pressed="false">A wallet</button></div></div>
         <div id="c-job"><label for="c-client">Who set up the test?</label><input id="c-client" class="key" placeholder="Starts with G" autocomplete="off" spellcheck="false"><label for="c-id">Job number</label><input id="c-id" value="10" inputmode="numeric"></div>
         <div id="c-wallet" hidden><label for="c-creator">Creator's wallet</label><input id="c-creator" class="key" placeholder="Starts with G" autocomplete="off" spellcheck="false"><label for="c-wallet-addr">Wallet to check</label><input id="c-wallet-addr" class="key" placeholder="Starts with G" autocomplete="off" spellcheck="false"></div>
         <div class="go"><button id="do-check" class="main">Run the check</button></div><div class="msg" id="m-check" role="status"></div>
@@ -46,7 +48,7 @@
     </div>
   </div>`;
 
-  let tab = 'join';
+  let tab = WALLET_RULE ? 'join' : 'job';
   const tabs = sec.querySelectorAll('#tabs button');
   tabs.forEach((b) => b.addEventListener('click', () => {
     tabs.forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
@@ -57,6 +59,8 @@
   const setKind = (k) => { kind = k; $('c-job').hidden = k !== 'job'; $('c-wallet').hidden = k !== 'wallet';
     $('c-kind-job').setAttribute('aria-pressed', k === 'job'); $('c-kind-wallet').setAttribute('aria-pressed', k === 'wallet'); };
   $('c-kind-job').onclick = () => setKind('job'); $('c-kind-wallet').onclick = () => setKind('wallet');
+
+  if (!WALLET_RULE) { sec.querySelector('[data-t=job]').click(); sec.querySelector('[data-t=join]').hidden = true; $('kind-row').hidden = true; }
 
   const callRow = (f = '', a = '', e = '') => { const d = document.createElement('div'); d.className = 'c';
     d.innerHTML = `<input class="f" aria-label="Function" placeholder="add" value="${esc(f)}"><input class="a" aria-label="Inputs" placeholder="2, 3" value="${esc(a)}"><input class="e" aria-label="Expected answer" placeholder="5" value="${esc(e)}">`; $('k-calls').appendChild(d); };

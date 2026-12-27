@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-26",
+  "contract": "CDP7DPZYAIQGO5PBQDLLIOG565Q5PEKCFI524OWBZSIBN3EM6B5ZGCYW",
+  "views": "simulated",
+  "accounts": {
+    "brand": "GD3DTCL3SXKRVIGDZ5M3SHFDYA66N6TTAIVHUF2KHBUIBXGF2DWRFAQT",
+    "ann": "GCXPPPVFUO2FBRMGTV6PT4GZHIWQBJUAMH2KV6MYICYECIEWV47B3JED",
+    "ben": "GC26DDJBURQA3KZLZKOFSGLVTII377K5O7ADJ7NTMA432DTXLP5MESOK",
+    "checker": "GC267MZ2HCZZMKQUBFWUGC2ZZZLTQA55FD54RBNJKMAYKK4A4ZU2JUJL",
+    "platform": "GCUGWN2UI2P27GMXQXYFBPZTLY7FO6BNBMX3CUSXOUB2ZDH64JX77AJZ"
+  },
+  "steps": [
+    {
+      "what": "Campaign contract deployed (CDP7DPZYAIQGO5PBQDLLIOG565Q5PEKCFI524OWBZSIBN3EM6B5ZGCYW)",
+      "hash": "46673a5829e9d73ad7e470ac035b658b7766538908bd72148f5d78242a562372"
+    },
+    {
+      "what": "Brand posts a campaign: 2 creators, 10 USDC each at 10,000 views. 23 USDC locked",
+      "hash": "d01385e22b9d2f16060757150bb00cac3c15f9f56f5425a1f4536a83f4b5e863"
+    },
+    {
+      "what": "Brand posts a second campaign that will miss its target. 11.50 USDC locked",
+      "hash": "8dd8499f462025f9aef9976ad11eb66d3630b36aeaf2e20ac3fdf6a43de746a9"
+    },
+    {
+      "what": "Creator Ann enters with her video",
+      "hash": "5c45bcef8d08d945725ffe46ba71a2386833ab7ccbe55e274505a1e26c4ec60f"
+    },
+    {
+      "what": "Creator Ben enters the second campaign",
+      "hash": "ee2c476ea02d5b0d3d6394a8c9d057fcb345b2603e4499b407acc18ec355fa2c"
+    },
+    {
+      "what": "Creator Ben enters the first campaign with an off-brief video",
+      "hash": "e179889dd19133f1d0207803e5af06a60af1c5607dc874bf59202dcc036b0c30"
+    },
+    {
+      "what": "Refused: A creator entering twice"
+    },
+    {
+      "what": "Refused: A brand taking the budget back while creators hold spots"
+    },
+    {
+      "what": "Refused: The view checker paying before the review time is over"
+    },
+    {
+      "what": "Brand turns Ben's video down during the review time, with a reason",
+      "hash": "e02a2e15b4158aaabd18050839a9ed0333a2f600ce2521c48d808cbd1db1ee2b"
+    },
+    {
+      "what": "Refused: A brand rejecting after the review time"
+    },
+    {
+      "what": "View checker confirms Ann's video (simulated 10,250 views). 10 USDC to Ann, 1.50 to Fulcrum",
+      "hash": "b2f2577bd7d44b27ee7e9c4d0b120214dc2078112fdd082e5876e5159795f943"
+    },
+    {
+      "what": "Brand closes the first campaign: 11.50 USDC for the unused spot comes back, no fee",
+      "hash": "cc2d4a261c97f9e0b8b241f2e1c2585ef0317909ab399d2fbf44c0fa1dab297f"
+    },
+    {
+      "what": "Refused: The view checker paying after the grace time"
+    },
+    {
+      "what": "Brand closes the campaign that missed its target: all 11.50 USDC comes back",
+      "hash": "bfb8a9ca218d82d8685f188ded0e8bce17a4ded939836d3d4e177f03bc9d7aa3"
+    }
+  ]
+}

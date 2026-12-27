@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brand campaigns | Fulcrum</title>
+<meta name="description" content="Brands lock a budget. Creators post on YouTube and are paid when the video reaches the view target.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2314110F'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23C8FF3D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.intro{background:var(--lime)}.intro .w{padding-block:clamp(40px,6vw,80px)}
+.intro h1{font-size:clamp(42px,5.4vw,72px)}.intro .lead{color:var(--ink)}
+.board .rc{grid-template-columns:84px minmax(0,1.5fr) minmax(0,.9fr) auto}
+.rc.good .badge{background:var(--pass-bg);color:var(--pass)}.rc.off .badge{background:var(--soft);color:var(--mut)}
+.rc h3,.brief,.facts dd{overflow-wrap:anywhere}
+.panel textarea{width:100%;min-height:110px;border:1px solid #CFCBC5;border-radius:12px;padding:12px 14px;font:400 16px/1.5 var(--sans);color:var(--ink);resize:vertical}
+.panel textarea:focus{outline:2px solid var(--ink);outline-offset:-1px;border-color:transparent}
+.hint{font-size:15px;color:var(--mut);margin-top:6px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.three .unit input{padding-right:78px}
+.brief{margin-top:20px;padding:18px 20px;border-radius:14px;background:var(--soft);white-space:pre-wrap}
+.facts{margin:24px 0 0;display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 20px;font-size:16px}
+.facts dt{color:var(--mut)}.facts dd{margin:0}
+.next{margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
+.next h4{margin:0;font-size:19px;letter-spacing:-.02em}
+.next ol{margin:14px 0 0;padding-left:22px}.next li{margin-top:12px}
+.copy{display:flex;gap:8px;align-items:center;margin-top:8px}.copy code{flex:1;font:400 16px var(--mono);background:var(--soft);border-radius:12px;padding:13px 14px;overflow-wrap:anywhere}
+.ent{padding-block:18px;border-top:1px solid var(--line)}.ent:first-of-type{margin-top:16px}.ent b{font-weight:600}.ent .go{margin-top:10px}.ent .go input{flex:1 1 220px;width:auto}
+@media (max-width:940px){.board .rc{grid-template-columns:84px minmax(0,1fr) auto}}
+@media (max-width:600px){.net{display:none}.board .rc{grid-template-columns:minmax(0,1fr) auto}.board .rc .badge{justify-self:start}.facts,.three{grid-template-columns:1fr}.facts{gap:2px}.facts dd{margin-bottom:12px}.three{gap:0}}
+</style>
+</head>
+<body>
+<header class="top"><div class="w">
+  <a class="wm" href="index.html"><i></i>fulcrum</a>
+  <nav aria-label="Main"><a href="campaigns.html" aria-current="page">Campaigns</a><a href="index.html#how">How it works</a><a href="index.html#why">Why trust it</a><a href="payouts.html">Developer payouts</a></nav>
+  <span class="net">Stellar testnet</span>
+  <a class="btn main" href="#use" id="top-new">Post a campaign</a>
+</div></header>
+<main>
+<div class="intro"><div class="w"><h1>Brand campaigns</h1><p class="lead">Brands lock the budget up front. Creators post on YouTube, and each one is paid when their video reaches the view target.</p></div></div>
+
+<section><div class="w">
+  <h2>Pick a campaign</h2>
+  <p class="lead">The money for every open spot is already locked on Stellar testnet.</p>
+  <div class="board">
+    <div class="bar"><span id="contract"></span><span id="status" role="status">Loading...</span><button id="refresh">Refresh</button></div>
+    <div id="rows"><div class="sk"></div><div class="sk"></div></div>
+  </div>
+</div></section>
+
+<section id="use" class="try"><div class="w">
+  <h2>Join or post</h2>
+  <p class="lead">Test money only. You sign every step in your own wallet, and Fulcrum never holds your keys.</p>
+  <div class="app">
+    <div class="acct" id="acct"><span id="me">No wallet connected</span><button class="main" id="connect" disabled>Connect wallet</button></div>
+    <p class="hint" id="w-hint">Using Freighter? It is now called Varial, so pick Varial in the list.</p>
+    <div class="app-b">
+      <div class="tabs"><button data-t="open" class="on" aria-pressed="true">Join a campaign</button><button data-t="new" aria-pressed="false">Post a campaign</button></div>
+      <div class="panel" id="p-open">
+        <div id="detail"><h3>Join a campaign</h3><p class="note">Open one from the list above to see the brief and enter with your video.</p></div>
+        <div class="msg" id="m-open" role="status"></div>
+      </div>
+      <div class="panel" id="p-new" hidden>
+        <h3>Post a campaign</h3>
+        <p class="note">For brands. The whole budget is locked when you post, and none of this can be changed afterwards.</p>
+        <label for="n-title">Title</label><input id="n-title" maxlength="80" placeholder="Show our app in action">
+        <label for="n-brief">Brief</label><textarea id="n-brief" maxlength="600" placeholder="What the video must show, and anything creators should avoid."></textarea>
+        <div class="three">
+          <div><label for="n-target">View target</label><div class="unit"><input id="n-target" inputmode="numeric" placeholder="10000"><span>views</span></div></div>
+          <div><label for="n-reward">Reward each</label><div class="unit"><input id="n-reward" inputmode="decimal" placeholder="20"><span>USDC</span></div></div>
+          <div><label for="n-spots">Creators</label><input id="n-spots" inputmode="numeric" placeholder="5"></div>
+        </div>
+        <label for="n-days">Runs for</label><div class="unit"><input id="n-days" inputmode="numeric" value="30"><span>days</span></div>
+        <p class="hint" id="n-sum"></p>
+        <div class="go"><button class="main" id="do-create">Post and lock the budget</button></div><div class="msg" id="m-new" role="status"></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+</main>
+<div class="w"><footer><span>Fulcrum runs on testnet only.</span><span class="links"><a href="https://github.com/Abhishek-079/fulcrum/blob/main/docs/TRUST_MODEL.md">Trust model</a><a href="https://github.com/Abhishek-079/fulcrum/blob/main/docs/EVIDENCE.md">Test evidence</a></span></footer></div>
+<script src="stellar-sdk.min.js"></script>
+<script src="wallet-kit.js"></script>
+<script src="escrow-core.js"></script>
+<script src="campaign-core.js"></script>
+<script src="campaigns.js"></script>
+</body>
+</html>
