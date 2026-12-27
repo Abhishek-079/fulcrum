@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fan wallet check | Fulcrum</title>
 <meta name="description" content="The on-chain fan wallet check and code check, live on Stellar testnet.">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#08090A">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2314110F'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23C8FF3D'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script>try{if(document.createElement('canvas').getContext('webgl2'))document.documentElement.classList.add('gl')}catch(e){}</script>
+<link rel="modulepreload" href="three.module.min.js"><link rel="modulepreload" href="three.core.min.js">
 </head>
 <body data-wallet-rule>
 <header class="top"><div class="w">
@@ -18,10 +20,11 @@
   <nav aria-label="Main"><a href="campaigns.html">Campaigns</a><a href="index.html#how">How it works</a><a href="payouts.html">Developer payouts</a></nav>
   <span class="net">Stellar testnet</span>
   <a class="btn main" href="#try">Try it</a>
+  <details class="menu"><summary aria-label="Menu"><i></i></summary><div><a href="campaigns.html">Campaigns</a><a href="index.html#how">How it works</a><a href="payouts.html">Developer payouts</a></div></details>
 </div></header>
 <main>
-<section style="padding-bottom:0"><div class="w"><h1>Fan wallet check</h1><p class="lead">Fulcrum's first creator rule: a fan's wallet must keep some USDC, and the chain itself proves it. Creator work now runs on <a href="campaigns.html">brand campaigns</a>. This check still works and stays here for anyone who wants to test it.</p></div></section>
-<section id="live" class="live" style="padding-top:clamp(48px,6vw,80px)"><div class="w">
+<div class="intro" data-scene="intro"><div class="sky" aria-hidden="true"><canvas></canvas></div><div class="w"><h1>Fan wallet check</h1><p class="lead">Fulcrum's first creator rule: a fan's wallet must keep some USDC, and the chain itself proves it. Creator work now runs on <a href="campaigns.html">brand campaigns</a>. This check still works and stays here for anyone who wants to test it.</p></div></div>
+<section id="live" class="live"><div class="w">
   <h2>Don't trust us. Check the chain.</h2>
   <p class="lead">Each line is a real result, read from a smart contract on Stellar right now.</p>
   <div class="board">
@@ -34,6 +37,8 @@
 
 </main>
 <div class="w"><footer><span>Fulcrum runs on testnet only.</span><span class="links"><a href="https://github.com/Abhishek-079/fulcrum/blob/main/docs/TRUST_MODEL.md">Trust model</a><a href="https://github.com/Abhishek-079/fulcrum/blob/main/docs/EVIDENCE.md">Test evidence</a></span></footer></div>
+<script>window.fulcrumDemo={labels:["Wallet joined","First check","5 USDC kept"],bad:false}</script>
+<script type="module">import("./scene.js").catch(function(){document.documentElement.classList.remove("gl")})</script>
 <script src="stellar-sdk.min.js"></script>
 <script src="wallet-kit.js"></script>
 <script src="app.js"></script>

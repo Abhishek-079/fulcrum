@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fulcrum: get paid for results, not promises</title>
 <meta name="description" content="Brands lock a budget and creators are paid when their video reaches the view target. Developers are paid when their code passes the tests. Built on Stellar.">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#08090A">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2314110F'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23C8FF3D'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script>try{if(document.createElement('canvas').getContext('webgl2'))document.documentElement.classList.add('gl')}catch(e){}</script>
+<link rel="modulepreload" href="three.module.min.js"><link rel="modulepreload" href="three.core.min.js">
 </head>
 <body>
 <header class="top"><div class="w">
@@ -18,32 +20,33 @@
   <nav aria-label="Main"><a href="campaigns.html">Campaigns</a><a href="#how">How it works</a><a href="#live">Live results</a><a href="#why">Why trust it</a><a href="payouts.html">Developer payouts</a></nav>
   <span class="net">Stellar testnet</span>
   <a class="btn main" href="campaigns.html">See campaigns</a>
+  <details class="menu"><summary aria-label="Menu"><i></i></summary><div><a href="campaigns.html">Campaigns</a><a href="#how">How it works</a><a href="#live">Live results</a><a href="#why">Why trust it</a><a href="payouts.html">Developer payouts</a></div></details>
 </div></header>
 
 <main id="top">
+<div class="stage" data-scene="home">
+<div class="sky" aria-hidden="true"><canvas></canvas></div>
 <div class="hero"><div class="w">
-  <div>
-    <h1>Get paid for results. <span style="white-space:nowrap">Not promises.</span></h1>
+  <h1><span>Get paid for results.</span> <span>Not promises.</span></h1>
+  <div class="pitch">
     <p>A brand or client locks the money before you start. Your video reaches the views, or your code passes the tests, and you get paid.</p>
     <div class="cta-row"><a class="btn main" href="campaigns.html">Find a brand campaign</a><a class="btn ghost" href="campaigns.html?new#use">Post a campaign</a></div>
   </div>
+  <img class="poster" src="lever.svg" alt="" loading="lazy" width="900" height="480">
   <div class="demo" id="demo">
     <div class="seg" role="group" aria-label="Show the example for"><button data-role="creator">Creator</button><button data-role="dev">Developer</button></div>
-    <svg class="lever" viewBox="0 20 480 164" aria-hidden="true">
-      <path d="M240 114 L276 156 H204 Z" fill="#fff"/>
-      <g class="beam"><rect x="56" y="104" width="368" height="8" rx="4" fill="#fff"/><circle class="ball" cx="96" cy="82" r="22" fill="#C8FF3D"/></g>
-      <text class="from" x="96" y="178" text-anchor="middle">In escrow</text><text class="to" x="384" y="178" text-anchor="middle">Paid to you</text>
-    </svg>
-    <table class="calls-t"><thead><tr id="d-head"></tr></thead><tbody id="d-rows"></tbody></table>
-    <div class="verdict"><b id="d-out" aria-live="polite"></b><label class="sw"><input type="checkbox" id="d-break"><span id="d-lab"></span></label></div>
+    <b id="d-out" role="status"></b>
+    <label class="sw"><input type="checkbox" id="d-break"><span id="d-lab"></span></label>
+    <button id="d-again">Drop it again</button>
   </div>
 </div></div>
 
-<section id="how"><div class="w">
-  <div class="split"><h2>Three steps. No arguing.</h2>
+<div id="how" class="how">
+  <div class="w split"><h2>Three steps. No arguing.</h2>
     <div class="seg" role="group" aria-label="Show the steps for"><button data-role="creator">For creators</button><button data-role="dev">For developers</button></div></div>
   <ol class="steps" id="steps"></ol>
-</div></section>
+</div>
+</div>
 
 <section id="live" class="live"><div class="w">
   <h2>See it on the chain.</h2>
@@ -68,6 +71,7 @@
 
 <div class="end"><div class="w">
   <div class="in"><h2>Get paid for proof.</h2><a class="btn main" href="campaigns.html">See campaigns</a></div>
+  <div class="tip" id="tip" aria-hidden="true"><b>fulcrum</b><svg viewBox="0 0 120 70"><path d="M60 3 L116 67 H4 Z" fill="currentColor" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/></svg></div>
   <footer><span>Fulcrum runs on testnet only. Built for the Stellar Community Fund Instaward.</span><span class="links"><a href="payouts.html">Developer payouts</a><a href="wallet-rule.html">Fan wallet check</a><a href="https://github.com/Abhishek-079/fulcrum" target="_blank" rel="noopener">GitHub</a></span></footer>
 </div></div>
 
@@ -75,29 +79,38 @@
 (function(){
   var STEPS={creator:[["A brand locks the budget","It posts a brief, a view target and a reward per creator. The money for every spot is locked on day one.","20 USDC at 10,000 views"],["You post and enter","Make the video, put your campaign code in the description and enter with the link. The brand has a short time to turn it down.","fulcrum-12-V4XNHFWLNII6"],["You hit the target, you get paid","When YouTube shows the views, the full reward goes to your wallet. Nobody has to approve it.","10,000 views = 20 USDC"]],
   dev:[["Client writes the tests","The client saves up to five test calls, like add(2, 3) must return 5. It is signed on-chain first.","add(2, 3) = 5"],["You deploy your contract","Deploy it to Stellar. Anyone can press check, and the contract calls yours and compares the answers.","check_contract(client, job)"],["Pass means you get paid","Every answer right? Pass, and the escrow pays you. A wrong answer or a crash is a Fail.","Pass = payout unlocked"]]};
-  // Hero example. Last value in a row is what shows when "wrong" is switched on.
-  var DEMO={creator:{head:["Example video","Needs","Has"],wrong:"Not enough views",rows:[["Code in description","yes","yes"],["Review time over","yes","yes"],["YouTube views","10,000","12,480","6,200"]]},
-  dev:{head:["Example job","Must return","Returned"],wrong:"Break one answer",rows:[["add(2, 3)","5","5"],["add(10, 4)","14","14"],["mul(3, 4)","12","12","7"]]}};
-  var $=function(id){return document.getElementById(id)},still=matchMedia('(prefers-reduced-motion:reduce)').matches,timers=[],role='creator';
-  function run(){
-    timers.forEach(clearTimeout);timers=[];
-    var d=DEMO[role],bad=$('d-break').checked,box=$('demo');
-    $('d-head').innerHTML=d.head.map(function(h){return '<th scope="col">'+h+'</th>'}).join('');$('d-lab').textContent=d.wrong;
-    $('d-rows').innerHTML=d.rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>...</td></tr>'}).join('');
-    box.classList.remove('paid');$('d-out').textContent='Checking...';
-    var at=function(ms,f){if(still)f();else timers.push(setTimeout(f,ms))};
-    d.rows.forEach(function(r,i){at(500+i*420,function(){var tr=$('d-rows').children[i],wrong=bad&&r[3];tr.lastChild.textContent=wrong?r[3]:r[2];tr.className=wrong?'no':'ok'})});
-    at(500+d.rows.length*420,function(){box.classList.toggle('paid',!bad);$('d-out').textContent=bad?'Fail. The payout stays locked.':'Pass. The payout is released.'});
+  // Hero example: three proofs land on the lever. The third one decides it.
+  var DEMO={creator:{wrong:'Not enough views',good:['Code in description','Review over','12,480 views'],bad:'6,200 views'},
+  dev:{wrong:'Break one answer',good:['add(2, 3) = 5','add(10, 4) = 14','mul(3, 4) = 12'],bad:'mul(3, 4) = 7'}};
+  var $=function(id){return document.getElementById(id)},root=document.documentElement,timer=0,role='creator',
+    still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  // from: 1 plays it from the start, 'proof' only drops the weights again
+  function play(from){
+    var d=DEMO[role],bad=$('d-break').checked,D=window.fulcrumDemo;
+    if(!D)D=window.fulcrumDemo={};
+    D.good=d.good[2];D.labels=bad?[d.good[0],d.good[1],d.bad]:d.good;D.bad=bad;D.restart=from;
+    $('d-lab').textContent=d.wrong;clearTimeout(timer);
+    var end=function(){$('d-out').textContent=bad?'Fail. The payout stays locked.':'Pass. The payout is released.'};
+    if(still||!root.classList.contains('gl'))return end();
+    $('d-out').textContent='Checking...';D.done=end;timer=setTimeout(end,12000);
   }
-  function show(r){role=r;
+  window.fulcrumPlay=function(){play(1)};
+  function show(r,from){role=r;
     document.querySelectorAll('[data-role]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.role===r)});
-    $('steps').innerHTML=STEPS[r].map(function(s,i){return '<li><span class="n">Step '+(i+1)+'</span><h3>'+s[0]+'</h3><p>'+s[1]+'</p><code>'+s[2]+'</code></li>'}).join('');
-    run()}
-  document.querySelectorAll('[data-role]').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.role)})});
-  $('d-break').addEventListener('change',run);
-  show('creator');
+    $('steps').innerHTML=STEPS[r].map(function(s,i){return '<li><div class="w"><div class="st"><span class="n">Step '+(i+1)+'</span><h3>'+s[0]+'</h3><p>'+s[1]+'</p><code>'+s[2]+'</code></div></div></li>'}).join('');
+    play(from)}
+  document.querySelectorAll('[data-role]').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.role,'proof')})});
+  $('d-break').addEventListener('change',function(){play('proof')});
+  $('d-again').addEventListener('click',function(){play('proof')});
+  show('creator',1);
+  document.querySelector('.menu').addEventListener('click',function(e){if(e.target.closest('a'))this.open=false});
+  // The closing wordmark balances on its own fulcrum and tips toward the pointer.
+  var tip=$('tip').firstElementChild,end=$('tip').closest('.end');
+  if(!still){end.addEventListener('pointermove',function(e){tip.style.rotate=((e.clientX/innerWidth-.5)*9).toFixed(2)+'deg'});
+    end.addEventListener('pointerleave',function(){tip.style.rotate=''})}
 })();
 </script>
+<script type="module">import("./scene.js").catch(function(){document.documentElement.classList.remove("gl")})</script>
 <script src="stellar-sdk.min.js"></script>
 <script src="wallet-kit.js"></script>
 <script src="escrow-core.js"></script>
