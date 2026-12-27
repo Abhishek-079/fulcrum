@@ -1,0 +1,31 @@
+# Reads YouTube view counts and pays creators whose video reached the target.
+# Needs two repository secrets: YOUTUBE_API_KEY and CHECKER_SECRET.
+name: Check views
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: check-views
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      CHECKER_SECRET: ${{ secrets.CHECKER_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check views and pay
+        run: |
+          if [ -z "$YOUTUBE_API_KEY" ] || [ -z "$CHECKER_SECRET" ]; then
+            echo "::notice::View checks are off. Add the YOUTUBE_API_KEY and CHECKER_SECRET secrets to switch them on."
+            exit 0
+          fi
+          node scripts/check-views.cjs
